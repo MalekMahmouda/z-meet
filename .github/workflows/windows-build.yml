@@ -25,6 +25,13 @@ jobs:
         run: |
           Remove-Item package-lock.json -ErrorAction SilentlyContinue
           npm install --no-audit --no-fund
+      # rolldown's native binding is an optional dependency that npm can skip
+      # on a fresh Windows install; install the exact version rolldown wants.
+      - name: Ensure rolldown's Windows native binding
+        shell: pwsh
+        run: |
+          $v = node -p "require('rolldown/package.json').version"
+          npm install --no-save --no-audit --no-fund "@rolldown/binding-win32-x64-msvc@$v"
       - run: npm run typecheck
       # Tests are enforced locally (`npm test`) and in the repository's own
       # review; on the Windows runner vitest's config loader is blocked by an
