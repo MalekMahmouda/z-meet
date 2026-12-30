@@ -7,12 +7,13 @@ import { Panel, PanelBody, PanelHeader } from '../components/ui/panel';
 import { Slider } from '../components/ui/slider';
 import { Switch } from '../components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { getBridge } from '../lib/bridge';
 import { useApp } from '../state/AppState';
 import { cn } from '../lib/cn';
 import { useCameraPreview, useMediaDevices, useMicLevel } from '../lib/hooks';
 
 export function SettingsScreen(): React.ReactElement {
-  const { settings, updateSettings, clearHistory, meetings, notify } = useApp();
+  const { settings, updateSettings, clearHistory, meetings, notify, sdk, refreshSdk } = useApp();
   const { devices, refresh } = useMediaDevices();
   const [testCamera, setTestCamera] = useState(false);
   const [testMic, setTestMic] = useState(false);
@@ -44,7 +45,8 @@ export function SettingsScreen(): React.ReactElement {
           <TabsTrigger value="appearance">Appearance</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="privacy">Privacy</TabsTrigger>
-          <TabsTrigger value="application">Application</TabsTrigger>
+          <TabsTrigger value="zoom">Zoom</TabsTrigger>
+        <TabsTrigger value="application">Application</TabsTrigger>
         </TabsList>
 
         <TabsContent value="audio">
@@ -266,6 +268,61 @@ export function SettingsScreen(): React.ReactElement {
           </Panel>
         </TabsContent>
 
+        <TabsContent value="zoom">
+          <Panel>
+            <PanelHeader
+              title="Zoom connection"
+              icon={<ShieldCheck />}
+              description="Z-Meet joins meetings with your own Zoom Meeting SDK app. The Client ID and Client Secret live in a .env file on this computer, never in the app bundle or the interface."
+            />
+            <PanelBody className="space-y-4">
+              <div className="rounded-[var(--radius-control)] border border-line bg-surface-2 p-3">
+                <p className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">Status</p>
+                <p className="mt-1 flex items-center gap-2 text-[13px] font-medium text-fg">
+                  <span className={cn('size-2 rounded-full', sdk.credentialsConfigured ? 'bg-accent' : 'bg-warn')} />
+                  {sdk.credentialsConfigured ? 'Zoom credentials found' : 'No Zoom credentials yet'}
+                </p>
+                {sdk.message ? <p className="mt-1 text-[12px] text-muted">{sdk.message}</p> : null}
+                {sdk.lastError ? <p className="mt-1 text-[12px] text-danger">{sdk.lastError}</p> : null}
+              </div>
+              <ol className="list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-muted">
+                <li>In the Zoom App Marketplace, open your app, then Basic information.</li>
+                <li>Copy the Client ID and the Client Secret.</li>
+                <li>Press Open .env folder below, open the .env file and paste them as ZOOM_SDK_KEY and ZOOM_SDK_SECRET.</li>
+                <li>Save the file, come back here and press Re-check.</li>
+              </ol>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="primary"
+                  onClick={async () => {
+                    const bridge = await getBridge();
+                    const result = await bridge.sdk.setupCredentials();
+                    if (!result.ok) {
+                      notify({ title: 'Could not open the folder', description: result.error, tone: 'error' });
+                      return;
+                    }
+                    notify({
+                      title: result.data?.created ? 'Credentials file created' : 'Credentials folder opened',
+                      description: result.data?.created
+                        ? 'Fill in ZOOM_SDK_KEY and ZOOM_SDK_SECRET, save, then press Re-check.'
+                        : 'Edit .env in the folder that just opened, save, then press Re-check.',
+                      tone: 'success',
+                    });
+                  }}
+                >
+                  Open .env folder
+                </Button>
+                <Button variant="secondary" onClick={() => void refreshSdk()}>
+                  Re-check
+                </Button>
+              </div>
+              <p className="text-[11.5px] leading-relaxed text-subtle">
+                Nothing here is uploaded. Z-Meet signs each join locally and sends Zoom a short-lived token, never your secret.
+              </p>
+            </PanelBody>
+          </Panel>
+        </TabsContent>
+
         <TabsContent value="application">
           <Panel>
             <PanelHeader title="Application" icon={<SlidersHorizontal />} />
@@ -342,4 +399,4 @@ function ToggleRow({
       <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
     </div>
   );
-}
+    }
