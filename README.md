@@ -36,7 +36,7 @@ npm run dev               # Vite renderer + Electron with hot reload
 
 1. **Create the app.** In the Zoom App Marketplace, create a General app, open *Embed* and enable *Meeting SDK*. Copy the app's **Client ID** and **Client Secret** into `.env` as `ZOOM_SDK_KEY` and `ZOOM_SDK_SECRET`: Zoom's Meeting SDK JWT is signed with exactly those two values (older guides call them SDK Key and SDK Secret).
    Until Zoom reviews your app, the SDK can only join meetings that belong to your own Zoom account. Joining meetings outside it needs Zoom review plus a ZAK or OBF token.
-2. **Build Zoom's Electron SDK on Windows.** Download the Meeting SDK for Electron from the same app page and follow Zoom's build steps (Node 20.17, Electron 39, protobuf 22.3, Visual Studio 2019+). The result is a native Node addon.
+2. **Build Zoom's Electron wrapper on Windows.** Zoom does not ship a separate Electron SDK download: the wrapper (`github.com/zoom/meetingsdk-electron`) is an interface layer over the Meeting SDK for **Windows** and **macOS**, which you download from the *Embed* page of the same Zoom app (pick the Windows tab). Build the wrapper on Windows following its README (Node 20.17, Electron 39, protobuf 22.3, Visual Studio 2019+). The result is a native Node addon.
 3. **Point Z-Meet at it.** Put the built module in `resources/zoom-sdk/` before packaging, in the app's user data folder, or set `ZOOM_SDK_MODULE_PATH`. Z-Meet picks it up on the next *Re-check* in About.
 
 Optional host start: set `ZOOM_ZAK` (your Zoom Access Key) and `ZOOM_PERSONAL_MEETING_ID` to start your own meeting as host.
