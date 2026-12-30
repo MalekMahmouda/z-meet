@@ -1,4 +1,9 @@
 appId: app.zmeet.desktop
+publish:
+  provider: github
+  owner: MalekMahmouda
+  repo: z-meet
+  releaseType: release
 productName: Z-Meet
 copyright: Copyright (c) 2026 Malek Mahmoud
 directories:
