@@ -262,8 +262,8 @@ export class WebZoomManager extends EventEmitter {
       const clicks = autoClick
         .split(',')
         .map((entry) => {
-          const [label, delay] = entry.split('@');
-          return { label: label.trim(), delay: Number(delay ?? 8000) };
+          const [label = '', delay = '8000'] = entry.split('@');
+          return { label: label.trim(), delay: Number(delay) };
         })
         .filter((entry) => entry.label.length > 0);
       for (const { label, delay } of clicks) {
