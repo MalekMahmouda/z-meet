@@ -62,7 +62,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             gh release create $tag --title "Z-Meet $version" --notes "Windows build from GitHub Actions, commit $env:GITHUB_SHA."
           }
-          Get-ChildItem release/*.exe | ForEach-Object { gh release upload $tag $_.FullName --clobber }
+          # The updater needs latest.yml and the blockmap next to the installer,
+          # otherwise a shipped app can never see a newer version.
+          Get-ChildItem release/*.exe, release/latest.yml, release/*.blockmap -ErrorAction SilentlyContinue |
+            ForEach-Object { gh release upload $tag $_.FullName --clobber }
       - uses: actions/upload-artifact@v4
         with:
           name: z-meet-windows
