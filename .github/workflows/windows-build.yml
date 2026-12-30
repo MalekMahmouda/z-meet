@@ -20,6 +20,12 @@ jobs:
       # npm install (not npm ci): rolldown's native binding is an optional
       # dependency that a lockfile made on another machine can omit.
       - run: npm install --no-audit --no-fund
+      # npm can skip rolldown's optional native binding on a fresh install;
+      # install the exact version rolldown resolves before building.
+      - name: Ensure rolldown's native binding
+        run: |
+          v=$(node -p "require('rolldown/package.json').version")
+          npm install --no-save --no-audit --no-fund "@rolldown/binding-linux-x64-gnu@$v"
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
