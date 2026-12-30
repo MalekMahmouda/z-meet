@@ -53,7 +53,19 @@ export function generateSignature(input: SignatureInput): SignatureResult {
 
   const iat = Math.floor((input.now ?? new Date()).getTime() / 1000) - 30;
   const exp = iat + clampTtl(input.ttlSeconds);
-  const payload = { sdkKey, mn: meetingNumber, role, iat, exp, tokenExp: exp, appKey: sdkKey };
+  // video_webrtc_mode: Zoom's Web SDK switches to WebRTC video when this is
+  // set, which enables gallery view without SharedArrayBuffer (and therefore
+  // without the cross-origin isolation that blocks Zoom's own CDN assets).
+  const payload = {
+    sdkKey,
+    mn: meetingNumber,
+    role,
+    iat,
+    exp,
+    tokenExp: exp,
+    appKey: sdkKey,
+    video_webrtc_mode: 1,
+  };
   const header = { alg: 'HS256', typ: 'JWT' };
 
   const encodedHeader = base64Url(JSON.stringify(header));
