@@ -1,0 +1,52 @@
+name: windows-build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.17.0'
+          cache: npm
+      # npm install (not npm ci): Vite 8 uses rolldown, whose platform-specific
+      # optional native binding npm ci skips when the lock was made on Linux.
+      - run: npm install --no-audit --no-fund
+      # npm's optional-dependency bug leaves out rolldown's Windows binding when
+      # the lockfile was generated on another platform, so install it explicitly.
+      - name: Ensure rolldown's Windows native binding
+        shell: pwsh
+        run: |
+          $v = node -p "require('rolldown/package.json').version"
+          npm install --no-save --no-audit --no-fund "@rolldown/binding-win32-x64-msvc@$v"
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Package Windows app and installer
+        run: npx electron-builder --win --x64
+      - name: Publish the installer to a release
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $tag = "v$version"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "Z-Meet $version" --notes "Windows build produced by GitHub Actions from $env:GITHUB_SHA."
+          }
+          Get-ChildItem release/*.exe | ForEach-Object { gh release upload $tag $_.FullName --clobber }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: z-meet-windows
+          path: release/*.exe
+          if-no-files-found: error
