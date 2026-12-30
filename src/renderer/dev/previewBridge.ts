@@ -111,6 +111,7 @@ export function createPreviewBridge(): ZMeetBridge {
     cancelScheduledMeeting: async () => ok(true),
     clearHistory: async () => ok(undefined),
     sdk: {
+      setupCredentials: async () => ok({ folder: '(preview)', created: false }),
       inspect: async () => {
         sdkListeners.forEach((listener) => listener(sdk));
         return ok(sdk);
