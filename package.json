@@ -1,7 +1,7 @@
 {
   "name": "z-meet",
   "productName": "Z-Meet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Z-Meet - a custom Zoom desktop client built on the official Zoom Meeting SDK.",
   "main": "dist-electron/main.js",
   "author": {
@@ -58,6 +58,7 @@
     "zod": "^4.6.7"
   },
   "dependencies": {
-    "@zoom/meetingsdk": "^6.10.5"
+    "@zoom/meetingsdk": "^6.10.5",
+    "electron-updater": "^6.8.11"
   }
 }
