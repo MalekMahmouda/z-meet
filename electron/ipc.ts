@@ -1,4 +1,6 @@
-import { ipcMain, shell, type BrowserWindow } from 'electron';
+import { app, ipcMain, shell, type BrowserWindow } from 'electron';
+import { existsSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { z } from 'zod';
 import { CHANNELS } from '../shared/channels';
 import type {
@@ -194,6 +196,35 @@ export function registerIpc(deps: IpcDeps): void {
   );
   ipcMain.handle(CHANNELS.scheduledRemove, safe(({ id }) => meetings.removeScheduled(id)));
   ipcMain.handle(CHANNELS.historyClear, safe(() => meetings.clearHistory()));
+
+  // Writes a .env template next to the app's settings and opens that folder.
+  // The secret is typed by the user into that file; it never passes through
+  // the renderer or the clipboard.
+  ipcMain.handle(
+    CHANNELS.credentialsSetup,
+    safe(async () => {
+      const folder = app.getPath('userData');
+      const file = join(folder, '.env');
+      let created = false;
+      if (!existsSync(file)) {
+        writeFileSync(
+          file,
+          [
+            '# Zoom Meeting SDK credentials.',
+            '# Client ID and Client Secret: Zoom App Marketplace > your app > Basic information.',
+            'ZOOM_SDK_KEY=',
+            'ZOOM_SDK_SECRET=',
+            'ZOOM_SIGNATURE_TTL=7200',
+            '',
+          ].join('\n'),
+          'utf8',
+        );
+        created = true;
+      }
+      await shell.openPath(folder);
+      return { folder, created };
+    }),
+  );
 
   ipcMain.handle(CHANNELS.sdkInspect, safe(() => zoom.inspect()));
   ipcMain.handle(CHANNELS.sdkInitialize, safe(() => zoom.initialize()));
