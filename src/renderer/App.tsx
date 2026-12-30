@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarDays,
+  Users,
   CircleAlert,
   Info,
   Loader2,
@@ -22,6 +23,7 @@ import { TooltipProvider } from './components/ui/tooltip';
 import { isPreviewMode } from './lib/bridge';
 import { useHotkey } from './lib/hooks';
 import { AboutScreen } from './screens/AboutScreen';
+import { ContactsScreen } from './screens/ContactsScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MeetingRoomScreen } from './screens/MeetingRoomScreen';
 import { MeetingsScreen } from './screens/MeetingsScreen';
@@ -55,6 +57,7 @@ function Shell(): React.ReactElement {
   const paletteActions: PaletteAction[] = [
     { id: 'nav-home', group: 'Go to', label: 'Home', icon: <HomeIcon />, hint: 'Ctrl 1', run: () => setSection('home') },
     { id: 'nav-meetings', group: 'Go to', label: 'Meetings', icon: <Video />, hint: 'Ctrl 2', run: () => setSection('meetings') },
+    { id: 'nav-contacts', group: 'Go to', label: 'Contacts', icon: <Users />, run: () => setSection('contacts') },
     { id: 'nav-settings', group: 'Go to', label: 'Settings', icon: <Settings />, hint: 'Ctrl 3', run: () => setSection('settings') },
     { id: 'nav-profile', group: 'Go to', label: 'Profile', icon: <UserRound />, hint: 'Ctrl 4', run: () => setSection('profile') },
     { id: 'nav-about', group: 'Go to', label: 'About and SDK status', icon: <Info />, run: () => setSection('about') },
@@ -107,6 +110,7 @@ function Shell(): React.ReactElement {
               >
                 {section === 'home' ? <HomeScreen onNavigate={setSection} /> : null}
                 {section === 'meetings' ? <MeetingsScreen onJoined={() => undefined} /> : null}
+                {section === 'contacts' ? <ContactsScreen onNavigate={setSection} /> : null}
                 {section === 'settings' ? <SettingsScreen /> : null}
                 {section === 'profile' ? <ProfileScreen /> : null}
                 {section === 'about' ? <AboutScreen /> : null}
