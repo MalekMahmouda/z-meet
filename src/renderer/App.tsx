@@ -32,7 +32,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { AppProvider, useApp } from './state/AppState';
 
 function Shell(): React.ReactElement {
-  const { ready, fatalError, settings, profile, session, sdk, updateSettings, bridge } = useApp();
+  const { ready, fatalError, settings, profile, session, sdk, app, updateSettings, bridge } = useApp();
   const [section, setSection] = useState<NavSection>('home');
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -120,7 +120,7 @@ function Shell(): React.ReactElement {
           <StatusBar
             sdk={sdk}
             theme={settings.theme}
-            version="1.0.0"
+            version={app?.version ?? '—'}
             onToggleTheme={toggleTheme}
             onOpenSettings={() => setSection('settings')}
           />
