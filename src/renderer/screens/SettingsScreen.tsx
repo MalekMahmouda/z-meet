@@ -1,6 +1,6 @@
 import { Camera, Mic, MonitorPlay, Palette, ShieldCheck, SlidersHorizontal, Volume2 } from 'lucide-react';
-import { useState } from 'react';
-import type { AppSettings, ThemeMode } from '../../../shared/types';
+import { useEffect, useState } from 'react';
+import type { AppSettings, ThemeMode, UpdateState } from '../../../shared/types';
 import { Button } from '../components/ui/button';
 import { Field, Select } from '../components/ui/input';
 import { Panel, PanelBody, PanelHeader } from '../components/ui/panel';
@@ -339,6 +339,7 @@ export function SettingsScreen(): React.ReactElement {
                 checked={settings.application.confirmLeave}
                 onChange={(checked) => set('application', { ...settings.application, confirmLeave: checked })}
               />
+              <UpdatesPanel />
               <div className="flex items-center justify-between rounded-[var(--radius-control)] border border-line bg-surface-2 px-3 py-2.5">
                 <div>
                   <p className="text-[12px] font-medium text-fg-soft">Reset settings</p>
@@ -350,6 +351,81 @@ export function SettingsScreen(): React.ReactElement {
           </Panel>
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+function UpdatesPanel(): React.ReactElement {
+  const [state, setState] = useState<UpdateState | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+    void (async () => {
+      const bridge = await getBridge();
+      const result = await bridge.updates.check();
+      if (result.ok && result.data) setState(result.data);
+      unsubscribe = bridge.on.updateState(setState);
+    })();
+    return () => unsubscribe?.();
+  }, []);
+
+  const check = async (): Promise<void> => {
+    setBusy(true);
+    const bridge = await getBridge();
+    const result = await bridge.updates.check();
+    setBusy(false);
+    if (result.ok && result.data) setState(result.data);
+  };
+
+  const install = async (): Promise<void> => {
+    const bridge = await getBridge();
+    await bridge.updates.install();
+  };
+
+  const label = (() => {
+    if (!state) return 'Checking for updates…';
+    switch (state.status) {
+      case 'disabled':
+        return state.message ?? 'Updates are checked in the installed app.';
+      case 'checking':
+        return 'Checking the release feed…';
+      case 'available':
+        return `Version ${state.version} is available and downloading.`;
+      case 'downloading':
+        return `Downloading ${state.version ?? 'the update'}… ${state.percent ?? 0}%`;
+      case 'downloaded':
+        return `Version ${state.version} is ready. Restart Z-Meet to install it.`;
+      case 'not-available':
+        return `Z-Meet ${state.currentVersion} is the newest version.`;
+      case 'error':
+        return state.message ?? 'The update check failed.';
+      default:
+        return `Z-Meet ${state.currentVersion}.`;
+    }
+  })();
+
+  return (
+    <div className="rounded-[var(--radius-control)] border border-line bg-surface-2 px-3 py-2.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[12px] font-medium text-fg-soft">Updates</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{label}</p>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-subtle">
+            Updates come from the project's GitHub releases and are checked against the published checksum before they install.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {state?.status === 'downloaded' ? (
+            <Button size="sm" variant="primary" onClick={() => void install()}>
+              Restart and install
+            </Button>
+          ) : null}
+          <Button size="sm" variant="secondary" onClick={() => void check()} disabled={busy || state?.status === 'checking'}>
+            {busy ? 'Checking…' : 'Check now'}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
