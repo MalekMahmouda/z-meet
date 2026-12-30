@@ -331,6 +331,10 @@ export class WebZoomManager extends EventEmitter {
     if (!payload || typeof payload !== 'object') return;
     const event = payload as { type?: string; message?: string; displayName?: string; participantId?: string; muted?: boolean; video?: boolean; sharing?: boolean };
     console.log('[meeting-event]', event.type, event.message ?? '');
+    if (event.type === 'dom' && process.env.ZMEET_MEETING_DEBUG) {
+      const html = (payload as { html?: string }).html ?? '';
+      console.log('[meeting-dom]', html.slice(0, 20000));
+    }
     switch (event.type) {
       case 'joining':
         this.setState({ status: 'joining', message: null });
