@@ -43,6 +43,7 @@
       isSupportAV: true,
       disableInvite: false,
       success: () => {
+        boot?.remove();
         report({ type: 'joining' });
         ZoomMtg.join({
           signature: config.signature,
