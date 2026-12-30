@@ -3,8 +3,9 @@
  *
  * Zoom owns the markup; this file restyles it into Z-Meet's language: near
  * black surfaces, a single neon accent, hairline borders, generous radii and
- * Inter throughout. Nothing is hidden or covered: Zoom's attribution,
- * watermarks and legal notices keep their place and their text.
+ * Inter throughout. Zoom's attribution, watermarks and legal notices keep
+ * their place and their text; only Zoom's product promo coachmark and the
+ * duplicate avatar name tag are hidden (see pass 3).
  */
 
 :root {
@@ -303,4 +304,141 @@ a {
 .meeting-app .gallery-video-container,
 .video-tile {
   box-shadow: inset 0 0 0 1px var(--zm-line-soft) !important;
+}
+
+/* ---------- pass 3: one name, no promo card, light theme ---------- */
+/* Zoom's avatar shows the display name twice: centred in the tile and again in
+   a footer strip. The centred one is the readable one; the footer tag goes. */
+.video-avatar__avatar-footer--main {
+  display: none !important;
+}
+
+/* Zoom's own "A new home for Zoom AI" coachmark sits on the stage. It is a
+   product promo, not attribution, so Z-Meet suppresses it. Watermarks,
+   attribution and legal notices are untouched. */
+[class*='my-notes-coachmark'] {
+  display: none !important;
+}
+
+/* the video wall is inset by Zoom's own padding; Z-Meet lets it fill the view */
+.video-wall,
+.video-container,
+.gallery-video-container,
+.speaker-active-container,
+.video-layout-container,
+.meeting-video-container {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---------- light theme ---------- */
+html[data-zmeet-theme='light'] {
+  --zm-accent: #0b8f52;
+  --zm-accent-dim: rgba(11, 143, 82, 0.12);
+  --zm-bg: #eef3f0;
+  --zm-surface: #ffffff;
+  --zm-surface-2: #f7faf8;
+  --zm-surface-3: #e7eeea;
+  --zm-line: rgba(11, 143, 82, 0.22);
+  --zm-line-soft: rgba(13, 26, 20, 0.1);
+  --zm-text: #0d1a14;
+  --zm-muted: #5b6f66;
+}
+
+html[data-zmeet-theme='light'] #zoom-ui-root,
+html[data-zmeet-theme='light'] .meeting-app {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(11, 143, 82, 0.07), transparent 55%),
+    var(--zm-bg) !important;
+}
+
+/* the avatar tile stays a soft grey in light mode, with dark ink on it */
+html[data-zmeet-theme='light'] .video-avatar__avatar,
+html[data-zmeet-theme='light'] .avatar,
+html[data-zmeet-theme='light'] .video-avatar {
+  background: #dfe8e3 !important;
+  color: #0d1a14 !important;
+}
+
+/* name pills keep contrast on light tiles */
+html[data-zmeet-theme='light'] .video-tile .name,
+html[data-zmeet-theme='light'] .video-tile .display-name,
+html[data-zmeet-theme='light'] .name-tag,
+html[data-zmeet-theme='light'] .speaker-bar,
+html[data-zmeet-theme='light'] .video-avatar-name {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(13, 26, 20, 0.12) !important;
+  color: #0d1a14 !important;
+}
+
+html[data-zmeet-theme='light'] .footer,
+html[data-zmeet-theme='light'] .controls-container,
+html[data-zmeet-theme='light'] .toolbar-container {
+  box-shadow: 0 -10px 24px rgba(13, 26, 20, 0.08) !important;
+}
+
+html[data-zmeet-theme='light'] .dialog,
+html[data-zmeet-theme='light'] .modal,
+html[data-zmeet-theme='light'] .zm-modal {
+  box-shadow: 0 20px 50px rgba(13, 26, 20, 0.16) !important;
+}
+
+html[data-zmeet-theme='light'] ::-webkit-scrollbar-thumb {
+  background: #cdd9d3;
+}
+
+/* light mode: Zoom paints several containers and every icon fill itself, so
+   the light palette has to reach them explicitly. */
+html[data-zmeet-theme='light'] #zmmtg-root,
+html[data-zmeet-theme='light'] body.websdk-body,
+html[data-zmeet-theme='light'] .meeting-app,
+html[data-zmeet-theme='light'] .web-container {
+  background: var(--zm-bg) !important;
+  color: var(--zm-text) !important;
+}
+
+html[data-zmeet-theme='light'] .footer svg,
+html[data-zmeet-theme='light'] .footer svg path,
+html[data-zmeet-theme='light'] .controls-container svg,
+html[data-zmeet-theme='light'] .controls-container svg path,
+html[data-zmeet-theme='light'] .header-container svg,
+html[data-zmeet-theme='light'] .header-container svg path,
+html[data-zmeet-theme='light'] .meeting-info-container svg,
+html[data-zmeet-theme='light'] .meeting-info-container svg path {
+  fill: var(--zm-muted) !important;
+  color: var(--zm-muted) !important;
+  stroke: var(--zm-muted) !important;
+}
+
+html[data-zmeet-theme='light'] .footer .active svg,
+html[data-zmeet-theme='light'] .footer .active svg path,
+html[data-zmeet-theme='light'] .controls-container .active svg,
+html[data-zmeet-theme='light'] .controls-container .active svg path {
+  fill: var(--zm-accent) !important;
+  stroke: var(--zm-accent) !important;
+}
+
+/* the leave pill keeps white ink and white glyphs on its red */
+html[data-zmeet-theme='light'] .footer .leave-btn svg,
+html[data-zmeet-theme='light'] .footer .leave-btn svg path,
+html[data-zmeet-theme='light'] .footer [aria-label*='Leave'] svg,
+html[data-zmeet-theme='light'] .footer [aria-label*='End'] svg {
+  fill: #ffffff !important;
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* the big avatar name sits on a light tile in light mode */
+html[data-zmeet-theme='light'] .video-avatar__avatar-name,
+html[data-zmeet-theme='light'] .video-avatar__avatar-title {
+  color: #0d1a14 !important;
+}
+
+/* the coachmark's wrapper keeps a dark card behind the hidden content */
+[class*='coachmark'],
+.relative-to-meeting-info {
+  display: none !important;
 }
