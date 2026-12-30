@@ -442,3 +442,32 @@ html[data-zmeet-theme='light'] .video-avatar__avatar-title {
 .relative-to-meeting-info {
   display: none !important;
 }
+
+/* light mode dialogs: Zoom's modal text stays white unless it is told
+   otherwise, which made its own prompts unreadable on a white card */
+html[data-zmeet-theme='light'] [role='dialog'],
+html[data-zmeet-theme='light'] .ReactModal__Content,
+html[data-zmeet-theme='light'] .zm-modal,
+html[data-zmeet-theme='light'] .dialog,
+html[data-zmeet-theme='light'] .modal {
+  background: #ffffff !important;
+  color: #0d1a14 !important;
+}
+
+html[data-zmeet-theme='light'] [role='dialog'] h1,
+html[data-zmeet-theme='light'] [role='dialog'] h2,
+html[data-zmeet-theme='light'] [role='dialog'] p,
+html[data-zmeet-theme='light'] [role='dialog'] span,
+html[data-zmeet-theme='light'] [role='dialog'] div,
+html[data-zmeet-theme='light'] .ReactModal__Content h1,
+html[data-zmeet-theme='light'] .ReactModal__Content p,
+html[data-zmeet-theme='light'] .zm-modal h1,
+html[data-zmeet-theme='light'] .zm-modal p {
+  color: #0d1a14 !important;
+}
+
+/* buttons inside dialogs keep their own ink */
+html[data-zmeet-theme='light'] [role='dialog'] button.primary,
+html[data-zmeet-theme='light'] [role='dialog'] .zm-btn--primary {
+  color: #04140a !important;
+}
