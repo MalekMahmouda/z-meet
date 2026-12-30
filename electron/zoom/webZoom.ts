@@ -242,10 +242,23 @@ export class WebZoomManager extends EventEmitter {
     this.view = view;
     win.contentView.addChildView(view);
     view.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    view.webContents.on('ipc-message', () => undefined);
+    view.webContents.on('console-message', (_event, _level, message) => {
+      console.log('[meeting-page]', message);
+    });
     void view.webContents.loadURL(`${this.origin}/page/meeting.html`);
     this.applyBounds();
     view.webContents.once('did-finish-load', () => this.applyTheme());
+
+    const autoClick = process.env.ZMEET_MEETING_AUTOCLICK;
+    if (autoClick) {
+      setTimeout(() => {
+        const script = `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === ${JSON.stringify(autoClick)}); if (b) { b.click(); return true; } return false; })()`;
+        void view.webContents
+          .executeJavaScript(script)
+          .then((clicked: boolean) => console.log('[meeting-autoclick]', clicked))
+          .catch((error: unknown) => console.error('[meeting-autoclick] failed', error));
+      }, 8000);
+    }
 
     const capturePath = process.env.ZMEET_MEETING_CAPTURE;
     if (capturePath) {
@@ -257,7 +270,7 @@ export class WebZoomManager extends EventEmitter {
             console.log(`[meeting-capture] wrote ${capturePath}`);
           })
           .catch((error: unknown) => console.error('[meeting-capture] failed', error));
-      }, 12000);
+      }, Number(process.env.ZMEET_MEETING_CAPTURE_MS ?? 12000));
     }
   }
 
@@ -307,6 +320,7 @@ export class WebZoomManager extends EventEmitter {
   handlePageEvent(payload: unknown): void {
     if (!payload || typeof payload !== 'object') return;
     const event = payload as { type?: string; message?: string; displayName?: string; participantId?: string; muted?: boolean; video?: boolean; sharing?: boolean };
+    console.log('[meeting-event]', event.type, event.message ?? '');
     switch (event.type) {
       case 'joining':
         this.setState({ status: 'joining', message: null });
@@ -403,9 +417,6 @@ export class WebZoomManager extends EventEmitter {
       const headers: Record<string, string> = {
         'content-type': MIME[extname(filePath).toLowerCase()] ?? 'application/octet-stream',
         'cache-control': 'no-store',
-        'cross-origin-opener-policy': 'same-origin',
-        'cross-origin-embedder-policy': 'require-corp',
-        'cross-origin-resource-policy': 'same-origin',
       };
       res.writeHead(200, headers).end(body);
     } catch {
