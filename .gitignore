@@ -10,3 +10,6 @@ release/
 coverage/
 dist-package/
 docs/*.tmp
+
+# Zoom SDK assets copied at build time
+resources/zoom-sdk/
