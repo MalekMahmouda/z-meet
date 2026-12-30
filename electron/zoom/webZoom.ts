@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
-import { app, WebContentsView, type BrowserWindow } from 'electron';
+import { app, nativeTheme, WebContentsView, type BrowserWindow } from 'electron';
 import type {
   JoinRequest,
   MeetingControl,
@@ -99,6 +99,7 @@ export class WebZoomManager extends EventEmitter {
   private origin: string | null = null;
   private view: WebContentsView | null = null;
   private bounds: { x: number; y: number; width: number; height: number } | null = null;
+  private themeListener: (() => void) | null = null;
   private pending: PageConfig | null = null;
   private static readonly VERSION = '6.10.5';
 
@@ -265,6 +266,30 @@ export class WebZoomManager extends EventEmitter {
       }, 8000);
     }
 
+    // Development aid: ZMEET_MEETING_DEBUG_DUMP=<path> writes a compact map of
+    // Zoom's meeting markup (rects, classes, texts) so the theme can target it.
+    const debugDump = process.env.ZMEET_MEETING_DEBUG_DUMP;
+    if (debugDump) {
+      setTimeout(() => {
+        const script = `(() => {
+          const chain = (el) => { const out = []; let n = el; for (let i = 0; i < 6 && n && n.nodeType === 1; i += 1) { out.push(n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\\s+/).join('.') : '')); n = n.parentElement; } return out.join(' < '); };
+          const rect = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
+          const roots = [...document.body.children].map((el) => ({ chain: chain(el), rect: rect(el) }));
+          const ai = [...document.querySelectorAll('*')].filter((el) => el.children.length === 0 && /zoom ai|new home for/i.test(el.textContent || '')).slice(0, 6).map((el) => ({ text: (el.textContent || '').slice(0, 60), chain: chain(el), rect: rect(el) }));
+          const names = [...document.querySelectorAll('*')].filter((el) => el.children.length === 0 && (el.textContent || '').trim() === 'Malek Mahmoud').map((el) => ({ chain: chain(el), rect: rect(el) }));
+          const iframes = [...document.querySelectorAll('iframe')].map((f) => ({ src: f.src, rect: rect(f) }));
+          return JSON.stringify({ size: { w: innerWidth, h: innerHeight }, roots, ai, names, iframes }, null, 1);
+        })()`;
+        void view.webContents
+          .executeJavaScript(script)
+          .then((dump: string) => {
+            require('node:fs').writeFileSync(debugDump, dump);
+            console.log('[meeting-dom-dump] wrote', debugDump);
+          })
+          .catch((error: unknown) => console.error('[meeting-dom-dump] failed', error));
+      }, Number(process.env.ZMEET_MEETING_DEBUG_MS ?? 16000));
+    }
+
     const capturePath = process.env.ZMEET_MEETING_CAPTURE;
     if (capturePath) {
       setTimeout(() => {
@@ -293,8 +318,9 @@ export class WebZoomManager extends EventEmitter {
 
   private applyTheme(): void {
     // Zoom owns the meeting markup, so the skin is a stylesheet of overrides.
-    // It only recolours and reshapes: nothing is hidden or moved, and Zoom's
-    // attribution, watermarks and legal notices stay exactly where they are.
+    // It recolours and reshapes; Zoom's attribution, watermarks and legal
+    // notices keep their place. The sheet carries both palettes and switches
+    // on data-zmeet-theme, which follows the app's light/dark setting.
     const themePath = resolve(__dirname, 'meeting-view', 'theme.css');
     try {
       const css = readFileSync(themePath, 'utf8');
@@ -302,6 +328,21 @@ export class WebZoomManager extends EventEmitter {
     } catch (error) {
       console.warn('[meeting-theme] could not load theme.css', error);
     }
+    this.applyThemeMode();
+    if (!this.themeListener) {
+      this.themeListener = () => this.applyThemeMode();
+      nativeTheme.on('updated', this.themeListener);
+    }
+  }
+
+  /** The meeting view follows the app's light/dark setting. */
+  private applyThemeMode(): void {
+    const forced = process.env.ZMEET_THEME;
+    const dark = forced ? forced === 'dark' : nativeTheme.shouldUseDarkColors;
+    const mode = dark ? 'dark' : 'light';
+    void this.view?.webContents
+      .executeJavaScript(`document.documentElement.dataset.zmeetTheme = ${JSON.stringify(mode)}; true`)
+      .catch((error: unknown) => console.warn('[meeting-theme] mode failed', error));
   }
 
   private closeView(): void {
