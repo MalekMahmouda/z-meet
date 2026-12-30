@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
-import { WebContentsView, type BrowserWindow } from 'electron';
+import { app, WebContentsView, type BrowserWindow } from 'electron';
 import type {
   JoinRequest,
   MeetingControl,
@@ -436,7 +436,9 @@ export class WebZoomManager extends EventEmitter {
   private async ensureServer(): Promise<void> {
     if (this.server && this.origin) return;
     const pageRoot = resolve(__dirname, 'meeting-view');
-    const sdkRoot = resolve(this.options.appPath, 'node_modules', '@zoom', 'meetingsdk', 'dist');
+    const sdkRoot = app.isPackaged
+      ? resolve(this.options.resourcesPath, 'zoom-sdk')
+      : resolve(this.options.appPath, 'node_modules', '@zoom', 'meetingsdk', 'dist');
     const server = createServer((req, res) => void this.serve(req, res, pageRoot, sdkRoot));
     await new Promise<void>((resolveListen, rejectListen) => {
       server.once('error', rejectListen);
