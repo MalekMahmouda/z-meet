@@ -2,21 +2,17 @@ import {
   ChevronDown,
   Crown,
   Expand,
-  LayoutGrid,
-  Maximize2,
   Mic,
   MicOff,
   Minimize2,
   PhoneOff,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { MeetingView } from '../../../shared/types';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogClose, DialogContent } from '../components/ui/dialog';
 import { Tooltip } from '../components/ui/tooltip';
 import { useApp } from '../state/AppState';
-import { cn } from '../lib/cn';
 import { formatClock, formatMeetingId } from '../lib/format';
 import { useFullscreen, useNow } from '../lib/hooks';
 import { playJoinSound, playLeaveSound } from '../lib/sounds';
@@ -29,7 +25,6 @@ export function MeetingRoomScreen({ onExit }: { onExit: () => void }): React.Rea
   const [panel, setPanel] = useState<'participants' | 'chat' | null>('participants');
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [chatDraft, setChatDraft] = useState('');
-  const [view, setView] = useState<MeetingView>(session?.view ?? 'gallery');
   const chatCount = useRef(session?.chat.length ?? 0);
 
   useEffect(() => {
@@ -97,25 +92,6 @@ export function MeetingRoomScreen({ onExit }: { onExit: () => void }): React.Rea
         </div>
 
         <div className="ml-auto flex items-center gap-1.5">
-          <div className="flex items-center rounded-[var(--radius-control)] border border-line bg-surface-2 p-0.5">
-            {(['gallery', 'speaker'] as MeetingView[]).map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => {
-                  setView(option);
-                  void run({ action: 'set-view', view: option }, 'Could not change the layout');
-                }}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11.5px] font-medium capitalize transition-colors',
-                  view === option ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg-soft',
-                )}
-              >
-                {option === 'gallery' ? <LayoutGrid className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-                {option}
-              </button>
-            ))}
-          </div>
           <Button variant="danger" size="sm" onClick={requestLeave} className="gap-1.5">
             <PhoneOff className="size-3.5" /> Leave
           </Button>
