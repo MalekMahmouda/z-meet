@@ -1,0 +1,124 @@
+:root {
+  --zm-accent: #39f27e;
+  --zm-accent-dim: rgba(57, 242, 126, 0.16);
+  --zm-bg: #070a09;
+  --zm-surface: #0b0f0e;
+  --zm-surface-2: #111816;
+  --zm-line: rgba(57, 242, 126, 0.16);
+  --zm-text: #e8efea;
+  --zm-muted: #93a89c;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--zm-bg);
+  color: var(--zm-text);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+.zmeet-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.zmeet-zoom-root {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px 0;
+  box-sizing: border-box;
+}
+/* our toolbar sits in its own strip, so it never covers name tags */
+.zmeet-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 12px 12px;
+  padding: 6px;
+  border: 1px solid var(--zm-line);
+  border-radius: 16px;
+  background: rgba(11, 15, 14, 0.94);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+}
+.zmeet-toolbar__sep {
+  width: 1px;
+  height: 24px;
+  margin: 0 6px;
+  background: var(--zm-line);
+}
+.zmeet-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--zm-text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.zmeet-btn:hover {
+  background: var(--zm-accent-dim);
+  color: var(--zm-accent);
+}
+.zmeet-btn[aria-pressed='true'] {
+  color: var(--zm-accent);
+  background: var(--zm-accent-dim);
+}
+.zmeet-btn--danger {
+  background: #e5484d;
+  color: #fff;
+}
+.zmeet-btn--danger:hover {
+  background: #f2555a;
+  color: #fff;
+}
+.zmeet-btn__icon {
+  font-size: 13px;
+  line-height: 1;
+}
+.zmeet-boot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 120% at 50% 0%, rgba(57, 242, 126, 0.08), transparent 60%), var(--zm-bg);
+  z-index: 5;
+}
+.zmeet-boot__card {
+  text-align: center;
+  border: 1px solid var(--zm-line);
+  border-radius: 14px;
+  padding: 22px 26px;
+  background: rgba(12, 18, 16, 0.92);
+  max-width: 420px;
+}
+.zmeet-boot__dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--zm-accent);
+  box-shadow: 0 0 12px var(--zm-accent);
+  animation: zmeet-pulse 1.4s ease-in-out infinite;
+}
+.zmeet-boot__detail {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--zm-muted);
+  white-space: pre-wrap;
+}
+@keyframes zmeet-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
