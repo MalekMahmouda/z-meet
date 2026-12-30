@@ -330,8 +330,6 @@ a {
   padding: 0 !important;
   margin: 0 !important;
   max-width: none !important;
-  width: 100% !important;
-  height: 100% !important;
 }
 
 /* ---------- light theme ---------- */
@@ -483,23 +481,28 @@ html[data-zmeet-theme='light'] [role='dialog'] .zm-btn--primary {
 /* Zoom letterboxes the speaker frame inside its wrap (66px of dead space each
    side on a 1440px window) and paints the shell in its own greys. Z-Meet fills
    the frame and paints the shell with the theme background instead. */
+/* paint only: Zoom reserves the top strip for its thumbnail filmstrip, so the
+   layout containers keep their own padding and margins */
 .speaker-active-container,
-.speaker-active-container__wrap,
 .video-share-layout,
 .main-layout,
 video-player-container,
 #wc-video-caption-split,
 #video-pip-container {
-  padding: 0 !important;
-  margin: 0 !important;
   background: var(--zm-bg) !important;
+}
+
+.speaker-active-container__wrap {
+  padding: 0 !important;
 }
 
 .speaker-active-container__video-frame {
   left: 0 !important;
   top: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: auto !important;
+  height: auto !important;
 }
 
 #wc-content,
