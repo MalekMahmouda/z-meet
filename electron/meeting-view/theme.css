@@ -1,0 +1,259 @@
+/*
+ * Z-Meet's skin for Zoom's meeting view.
+ *
+ * Zoom's Meeting SDK for Web draws the meeting and owns the markup. This file
+ * only restyles it: colours, radii, borders, spacing and type. Nothing is
+ * hidden, moved off screen or covered - Zoom's attribution, watermarks and
+ * legal notices keep their place and their text.
+ */
+
+:root {
+  --zm-accent: #39f27e;
+  --zm-accent-dim: rgba(57, 242, 126, 0.18);
+  --zm-bg: #070a09;
+  --zm-surface: #0b0f0e;
+  --zm-surface-2: #111816;
+  --zm-surface-3: #16201d;
+  --zm-line: rgba(57, 242, 126, 0.16);
+  --zm-line-soft: rgba(255, 255, 255, 0.08);
+  --zm-text: #e8efea;
+  --zm-muted: #93a89c;
+  --zm-radius: 14px;
+}
+
+/* ---------- page and app frame ---------- */
+html,
+body,
+#zoom-ui-root,
+.zoom-ui,
+.meeting-app,
+.web-container,
+.react-root {
+  background: var(--zm-bg) !important;
+  color: var(--zm-text) !important;
+  font-family: Inter, system-ui, -apple-system, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- header / meeting info ---------- */
+.header-container,
+.meeting-info-container,
+.meeting-header,
+.top-bar,
+.title-bar {
+  background: var(--zm-surface) !important;
+  border-bottom: 1px solid var(--zm-line) !important;
+  color: var(--zm-text) !important;
+  min-height: 44px !important;
+}
+
+.meeting-title,
+.topic,
+.header-container .title {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* ---------- bottom toolbar: a floating Z-Meet pill ---------- */
+.footer,
+.footer-container,
+.meeting-app-footer,
+.controls-container,
+.toolbar-container {
+  background: rgba(11, 15, 14, 0.92) !important;
+  border: 1px solid var(--zm-line) !important;
+  border-radius: 18px !important;
+  margin: 10px 16px 14px !important;
+  padding: 6px 10px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+.footer button,
+.footer .zm-btn,
+.controls-container button,
+.toolbar-container button {
+  border-radius: 12px !important;
+  color: var(--zm-text) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  transition: background 120ms ease, color 120ms ease, transform 120ms ease !important;
+}
+
+.footer button:hover,
+.controls-container button:hover,
+.toolbar-container button:hover {
+  background: var(--zm-accent-dim) !important;
+  color: var(--zm-accent) !important;
+  transform: translateY(-1px);
+}
+
+.footer .active,
+.controls-container .active,
+.toolbar-container .active,
+.footer button[aria-pressed='true'] {
+  color: var(--zm-accent) !important;
+}
+
+/* the leave button keeps a clear, separate identity */
+.footer .leave-btn,
+.footer [aria-label*='Leave'],
+.footer [aria-label*='End'],
+.controls-container .leave-btn {
+  background: #e5484d !important;
+  color: #fff !important;
+  border-radius: 12px !important;
+  padding: 0 14px !important;
+}
+
+.footer .leave-btn:hover,
+.footer [aria-label*='Leave']:hover,
+.footer [aria-label*='End']:hover {
+  background: #f2555a !important;
+  color: #fff !important;
+}
+
+/* ---------- video tiles ---------- */
+.video-tile,
+.video-container,
+.gallery-video-container,
+.speaker-video-container,
+.video-cell,
+.video-node {
+  border-radius: var(--zm-radius) !important;
+  border: 1px solid var(--zm-line-soft) !important;
+  background: var(--zm-surface-2) !important;
+  overflow: hidden !important;
+}
+
+.video-tile:hover,
+.video-cell:hover {
+  border-color: var(--zm-line) !important;
+}
+
+.name-tag,
+.display-name,
+.speaker-bar,
+.video-avatar-name,
+.video-tile .name {
+  background: rgba(7, 10, 9, 0.72) !important;
+  color: var(--zm-text) !important;
+  border-radius: 8px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  padding: 2px 8px !important;
+}
+
+.avatar,
+.video-avatar {
+  border-radius: 18px !important;
+  background: var(--zm-surface-3) !important;
+  color: var(--zm-accent) !important;
+}
+
+/* ---------- side panels: participants, chat, settings ---------- */
+.participants-container,
+.chat-container,
+.settings-container,
+.panel,
+.drawer,
+.side-panel,
+.meeting-app .panel-container {
+  background: var(--zm-surface) !important;
+  border-left: 1px solid var(--zm-line) !important;
+  color: var(--zm-text) !important;
+}
+
+.participants-container .item:hover,
+.chat-container .item:hover,
+.list-item:hover {
+  background: var(--zm-accent-dim) !important;
+}
+
+/* ---------- dialogs, banners, prompts ---------- */
+.dialog,
+.modal,
+.zm-modal,
+.react-dialog,
+.meeting-dialog,
+.confirm-dialog {
+  background: var(--zm-surface-2) !important;
+  border: 1px solid var(--zm-line) !important;
+  border-radius: 18px !important;
+  color: var(--zm-text) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+}
+
+.dialog h1,
+.dialog h2,
+.modal h1,
+.modal h2 {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.toast,
+.banner,
+.notification-bar,
+.alert,
+.tip {
+  background: var(--zm-surface-2) !important;
+  border: 1px solid var(--zm-line) !important;
+  border-radius: 12px !important;
+  color: var(--zm-text) !important;
+}
+
+/* ---------- buttons and inputs ---------- */
+button.primary,
+.btn-primary,
+.zm-btn--primary,
+.join-btn,
+.button-primary {
+  background: var(--zm-accent) !important;
+  border-color: var(--zm-accent) !important;
+  color: #04140a !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+}
+
+button.primary:hover,
+.btn-primary:hover,
+.join-btn:hover {
+  filter: brightness(1.06);
+}
+
+input,
+textarea,
+select,
+.zm-input {
+  background: var(--zm-surface-3) !important;
+  border: 1px solid var(--zm-line-soft) !important;
+  border-radius: 10px !important;
+  color: var(--zm-text) !important;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--zm-accent) !important;
+  outline: none !important;
+}
+
+a {
+  color: var(--zm-accent) !important;
+}
+
+/* scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--zm-surface-3);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--zm-accent-dim);
+}
