@@ -7,7 +7,7 @@ import { registerIpc } from './ipc';
 import { applySecurityPolicy } from './security';
 import { MeetingsStore } from './store/meetingsStore';
 import { SettingsStore } from './store/settingsStore';
-import { ZoomManager } from './zoom/zoomManager';
+import { WebZoomManager } from './zoom/webZoom';
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL ?? null;
 const isDev = Boolean(DEV_URL);
@@ -15,7 +15,7 @@ const isDev = Boolean(DEV_URL);
 let mainWindow: BrowserWindow | null = null;
 let settingsStore: SettingsStore;
 let meetingsStore: MeetingsStore;
-let zoomManager: ZoomManager;
+let zoomManager: WebZoomManager;
 let currentRecordId: string | null = null;
 let sessionStartedAt: number | null = null;
 const notifiedMeetings = new Set<string>();
@@ -155,10 +155,11 @@ if (!gotLock) {
     settingsStore = new SettingsStore(join(userData, 'settings.json'));
     meetingsStore = new MeetingsStore(join(userData, 'meetings.json'));
 
-    zoomManager = new ZoomManager({
+    zoomManager = new WebZoomManager({
       resourcesPath: process.resourcesPath,
       userDataPath: userData,
       appPath: app.getAppPath(),
+      getWindow: () => mainWindow,
       onState: pushSdkState,
       onSession: (session) => {
         pushSession(session);
@@ -168,6 +169,10 @@ if (!gotLock) {
     zoomManager.inspect();
 
     mainWindow = createWindow();
+
+    // The meeting page asks for its signed join payload and reports back here.
+    ipcMain.handle('meeting:config', () => zoomManager.takeConfig());
+    ipcMain.on('meeting:event', (_event, payload: unknown) => zoomManager.handlePageEvent(payload));
 
     registerIpc({
       settings: settingsStore,
@@ -182,6 +187,22 @@ if (!gotLock) {
       },
       capabilities: CAPABILITIES,
     });
+
+    // Development aid: ZMEET_AUTOJOIN=<meeting number> opens a meeting at
+    // startup so the meeting view can be checked on a headless box.
+    const autoJoin = process.env.ZMEET_AUTOJOIN;
+    if (autoJoin) {
+      setTimeout(() => {
+        void zoomManager.join({
+          meetingNumber: autoJoin,
+          password: process.env.ZMEET_AUTOJOIN_PASS ?? '',
+          displayName: process.env.ZMEET_AUTOJOIN_NAME ?? 'Z-Meet test',
+          role: (process.env.ZMEET_AUTOJOIN_ROLE as 'host' | 'participant' | undefined) ?? 'participant',
+          withAudio: false,
+          withVideo: false,
+        });
+      }, 1500);
+    }
 
     const theme = settingsStore.getSettings().theme;
     nativeTheme.themeSource = theme === 'system' ? 'system' : theme;
