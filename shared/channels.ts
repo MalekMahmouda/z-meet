@@ -10,6 +10,7 @@ export const CHANNELS = {
   scheduledRemove: 'meetings:cancel-scheduled',
   historyClear: 'meetings:clear-history',
   sdkInspect: 'sdk:inspect',
+  credentialsSetup: 'credentials:setup',
   sdkInitialize: 'sdk:initialize',
   sdkJoin: 'sdk:join',
   sdkStart: 'sdk:start',
