@@ -13,6 +13,7 @@ import type {
   ScheduledMeeting,
   SdkState,
   StartRequest,
+  UpdateState,
 } from '../shared/types';
 
 const invoke = <T>(channel: string, payload?: unknown): Promise<BridgeResult<T>> =>
@@ -51,6 +52,10 @@ const api: ZMeetBridge = {
     toggleMaximize: () => invoke<void>(CHANNELS.windowToggleMaximize),
     close: () => invoke<void>(CHANNELS.windowClose),
   },
+  updates: {
+    check: () => invoke<UpdateState>(CHANNELS.updateCheck),
+    install: () => invoke<void>(CHANNELS.updateInstall),
+  },
   system: {
     openExternal: (url: string) => invoke<void>(CHANNELS.openExternal, { url }),
     applyTheme: (theme: AppSettings['theme']) => ipcRenderer.send('app:apply-theme', theme),
@@ -59,6 +64,7 @@ const api: ZMeetBridge = {
   on: {
     sdkState: (listener: (state: SdkState) => void) => subscribe<SdkState>(EVENTS.sdkState, listener),
     session: (listener: (session: MeetingSession) => void) => subscribe<MeetingSession>(EVENTS.session, listener),
+    updateState: (listener: (state: UpdateState) => void) => subscribe<UpdateState>(EVENTS.updateState, listener),
     windowState: (listener: (state: { maximized: boolean }) => void) =>
       subscribe<{ maximized: boolean }>(EVENTS.windowState, listener),
   },
