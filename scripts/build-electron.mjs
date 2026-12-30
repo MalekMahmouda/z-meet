@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { rmSync } from 'node:fs';
+import { cpSync, rmSync } from 'node:fs';
 
 const shared = {
   bundle: true,
@@ -25,3 +25,13 @@ await build({
   entryPoints: ['electron/preload.ts'],
   outfile: 'dist-electron/preload.js',
 });
+
+// The meeting page and its preload: served by the loopback host, never bundled
+// into the renderer.
+await build({
+  ...shared,
+  entryPoints: ['electron/meeting-preload.ts'],
+  outfile: 'dist-electron/meeting-preload.js',
+});
+
+cpSync('electron/meeting-view', 'dist-electron/meeting-view', { recursive: true });
