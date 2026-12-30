@@ -210,11 +210,15 @@ export class WebZoomManager extends EventEmitter {
         ? { type: 'mute', value: !this.session.audioMuted }
         : control.action === 'toggle-video'
           ? { type: 'video', value: !this.session.videoOn }
-          : control.action === 'set-view'
-            ? { type: 'view', value: control.view }
-            : null;
+          : null;
     if (!command) {
-      return { ok: false, error: 'That control lives inside Zoom\'s own meeting view.' };
+      return {
+        ok: false,
+        error:
+          control.action === 'set-view'
+            ? 'Layout is switched in Zoom\'s own View menu.'
+            : 'That control lives inside Zoom\'s own meeting view.',
+      };
     }
     view.webContents.send('meeting:command', command);
     return { ok: true };
@@ -389,6 +393,8 @@ export class WebZoomManager extends EventEmitter {
   /** The page asks for its join payload exactly once. */
   takeConfig(): PageConfig {
     const config = this.pending ?? { error: 'No meeting was prepared.' };
+    // The join payload carries a signed token: hand it over once.
+    this.pending = null;
     return config as PageConfig;
   }
 
