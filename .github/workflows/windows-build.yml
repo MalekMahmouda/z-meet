@@ -9,38 +9,43 @@ permissions:
   contents: write
 
 jobs:
-  windows:
-    name: Test, package and release
+  build:
+    name: Build renderer and main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.17.0'
+      # npm install (not npm ci): rolldown's native binding is an optional
+      # dependency that a lockfile made on another machine can omit.
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: z-meet-dist
+          path: |
+            dist
+            dist-electron
+          if-no-files-found: error
+
+  package:
+    name: Windows installer and release
+    needs: build
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20.17.0'
-      # Install without the lockfile: npm's optional-dependency handling can
-      # drop rolldown's platform-native binding, and vitest will not start
-      # without it.
-      - name: Install dependencies
-        shell: pwsh
-        run: |
-          Remove-Item package-lock.json -ErrorAction SilentlyContinue
-          npm install --no-audit --no-fund
-      # rolldown's native binding is an optional dependency that npm can skip
-      # on a fresh Windows install; install the exact version rolldown wants.
-      - name: Ensure rolldown's Windows native binding
-        shell: pwsh
-        run: |
-          $v = node -p "require('rolldown/package.json').version"
-          npm install --no-save --no-audit --no-fund "@rolldown/binding-win32-x64-msvc@$v"
-      - run: npm run typecheck
-      # Tests are enforced locally (`npm test`) and in the repository's own
-      # review; on the Windows runner vitest's config loader is blocked by an
-      # upstream npm/rolldown optional-dependency bug, so a red test step here
-      # must not stop the installer from being produced.
-      - name: Run tests (advisory)
-        continue-on-error: true
-        run: npm test
-      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: z-meet-dist
+      # The Windows runner only packages what the Linux job built, so it never
+      # has to run Vite/rolldown.
+      - run: npm install --no-audit --no-fund
       - name: Package Windows app and installer
         run: npx electron-builder --win --x64
       - name: Publish the installer to a release
