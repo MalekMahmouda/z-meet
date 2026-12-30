@@ -42,7 +42,27 @@ function createWindow(): BrowserWindow {
 
   applySecurityPolicy(win, isDev ? 'http://localhost:5273' : 'file://');
 
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => {
+    win.show();
+    // Development aid: ZMEET_CAPTURE=<path> writes a PNG of the rendered window
+    // once and exits, used to review the real Electron build on a headless box.
+    const capturePath = process.env.ZMEET_CAPTURE;
+    if (capturePath) {
+      setTimeout(() => {
+        void win.webContents
+          .capturePage()
+          .then((image) => {
+            require('node:fs').writeFileSync(capturePath, image.toPNG());
+            console.log(`[capture] wrote ${capturePath}`);
+            app.quit();
+          })
+          .catch((error: unknown) => {
+            console.error('[capture] failed', error);
+            app.quit();
+          });
+      }, 4000);
+    }
+  });
   win.on('maximize', () => win.webContents.send(EVENTS.windowState, { maximized: true }));
   win.on('unmaximize', () => win.webContents.send(EVENTS.windowState, { maximized: false }));
 
@@ -88,6 +108,7 @@ function trackMeetingHistory(session: MeetingSession): void {
       endedAt: new Date().toISOString(),
       durationSeconds: duration,
       participantCount: session.participants.length,
+      participants: session.participants.filter((p) => !p.isSelf).map((p) => p.displayName).slice(0, 300),
     });
     currentRecordId = null;
     sessionStartedAt = null;
