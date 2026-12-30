@@ -44,6 +44,10 @@ jobs:
       # The Windows runner only packages what the Linux job built, so it never
       # has to run the bundler.
       - run: npm install --no-audit --no-fund
+      # Zoom's Web SDK is served from resources/zoom-sdk inside the packaged
+      # app, so the assets have to be copied in before electron-builder runs.
+      - name: Copy Zoom SDK assets
+        run: node scripts/copy-zoom-sdk.mjs
       - name: Package Windows app and installer
         run: npx electron-builder --win --x64 --publish never
       - name: Publish the installer to a release
