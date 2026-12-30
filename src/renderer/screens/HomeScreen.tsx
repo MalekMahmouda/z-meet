@@ -279,18 +279,6 @@ export function HomeScreen({ onNavigate }: { onNavigate: (section: NavSection) =
 
         <div className="space-y-4">
         <Panel>
-          <PanelHeader title="Quick tools" icon={<Wifi />} />
-          <PanelBody>
-            <div className="grid grid-cols-2 gap-2">
-              <QuickToolButton icon={<Video />} label="Join by ID" onClick={() => onNavigate('meetings')} />
-              <ScheduleDialog trigger={<QuickToolButton icon={<CalendarDays />} label="Schedule" />} />
-              <QuickToolButton icon={<Camera />} label="Test camera" onClick={() => onNavigate('settings')} />
-              <QuickToolButton icon={<Hash />} label="Meeting ID" onClick={() => onNavigate('profile')} />
-            </div>
-          </PanelBody>
-        </Panel>
-
-        <Panel>
           <PanelHeader
             title="Zoom SDK"
             icon={<Wifi />}
@@ -390,29 +378,5 @@ function RecentRow({ record }: { record: MeetingRecord }): React.ReactElement {
         {record.participantCount > 0 ? `${record.participantCount} in call` : '—'}
       </span>
     </div>
-  );
-}
-
-function QuickToolButton({
-  icon,
-  label,
-  onClick,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  onClick?: () => void;
-}): React.ReactElement {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'flex flex-col items-center justify-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface-2/60 px-2 py-3 text-[11.5px] font-medium text-fg-soft',
-        'transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-fg [&_svg]:size-4',
-      )}
-    >
-      <span className="text-accent">{icon}</span>
-      {label}
-    </button>
   );
 }
