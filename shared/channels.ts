@@ -20,10 +20,13 @@ export const CHANNELS = {
   windowToggleMaximize: 'window:toggle-maximize',
   windowClose: 'window:close',
   openExternal: 'shell:open-external',
+  updateCheck: 'update:check',
+  updateInstall: 'update:install',
 } as const;
 
 export const EVENTS = {
   sdkState: 'event:sdk-state',
   session: 'event:session',
   windowState: 'event:window-state',
+  updateState: 'event:update-state',
 } as const;
