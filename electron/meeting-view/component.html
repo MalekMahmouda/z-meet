@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Z-Meet meeting</title>
+    <link rel="stylesheet" href="./component.css" />
+  </head>
+  <body>
+    <div class="zmeet-stage">
+      <div id="zmeet-zoom-root" class="zmeet-zoom-root"></div>
+
+      <div id="zmeet-boot" class="zmeet-boot">
+        <div class="zmeet-boot__card">
+          <span class="zmeet-boot__dot"></span>
+          <p id="zmeet-boot-text">Opening the meeting…</p>
+          <p id="zmeet-boot-detail" class="zmeet-boot__detail"></p>
+        </div>
+      </div>
+
+      <div id="zmeet-toolbar" class="zmeet-toolbar" hidden>
+        <button type="button" data-action="mute" class="zmeet-btn" aria-pressed="false">
+          <span class="zmeet-btn__icon">🎙</span><span class="zmeet-btn__label">Mute</span>
+        </button>
+        <button type="button" data-action="participants" class="zmeet-btn">
+          <span class="zmeet-btn__icon">👥</span><span class="zmeet-btn__label">Participants</span>
+        </button>
+        <span class="zmeet-toolbar__sep"></span>
+        <button type="button" data-action="leave" class="zmeet-btn zmeet-btn--danger">
+          <span class="zmeet-btn__icon">⏻</span><span class="zmeet-btn__label">Leave</span>
+        </button>
+      </div>
+    </div>
+
+    <script src="/sdk/react/react.production.min.js"></script>
+    <script src="/sdk/react/react-dom.production.min.js"></script>
+    <script src="/sdk/zoom-meeting-embedded-6.10.5.min.js"></script>
+    <script src="./component.js"></script>
+  </body>
+</html>
