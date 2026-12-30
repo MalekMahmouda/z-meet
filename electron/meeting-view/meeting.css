@@ -1,0 +1,51 @@
+:root {
+  --zmeet-accent: #39f27e;
+  --zmeet-surface: #0b0f0e;
+  --zmeet-text: #e8efea;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--zmeet-surface);
+  color: var(--zmeet-text);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+.zmeet-boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 120% at 50% 0%, rgba(57, 242, 126, 0.08), transparent 60%), var(--zmeet-surface);
+  z-index: 5;
+}
+.zmeet-boot__card {
+  text-align: center;
+  border: 1px solid rgba(57, 242, 126, 0.25);
+  border-radius: 14px;
+  padding: 22px 26px;
+  background: rgba(12, 18, 16, 0.9);
+  max-width: 420px;
+}
+.zmeet-boot__dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--zmeet-accent);
+  box-shadow: 0 0 12px var(--zmeet-accent);
+  animation: zmeet-pulse 1.4s ease-in-out infinite;
+}
+.zmeet-boot__detail {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #8fa79a;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+@keyframes zmeet-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
