@@ -471,3 +471,53 @@ html[data-zmeet-theme='light'] [role='dialog'] button.primary,
 html[data-zmeet-theme='light'] [role='dialog'] .zm-btn--primary {
   color: #04140a !important;
 }
+
+/* the AI companion coachmark leaves its tooltip shell behind when the content
+   is hidden; the shell is scoped to Zoom's AI entry so other popovers work */
+#aic-panel-entry .relative-tooltip,
+#aic-panel-entry .pop-panel__panel {
+  display: none !important;
+}
+
+/* ---------- pass 4: the video fills the stage ---------- */
+/* Zoom letterboxes the speaker frame inside its wrap (66px of dead space each
+   side on a 1440px window) and paints the shell in its own greys. Z-Meet fills
+   the frame and paints the shell with the theme background instead. */
+.speaker-active-container,
+.speaker-active-container__wrap,
+.video-share-layout,
+.main-layout,
+video-player-container,
+#wc-video-caption-split,
+#video-pip-container {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--zm-bg) !important;
+}
+
+.speaker-active-container__video-frame {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#wc-content,
+#wc-container-left {
+  background: var(--zm-bg) !important;
+}
+
+/* the avatar tile itself is Zoom's own grey; it follows the theme */
+.video-avatar__avatar {
+  background: var(--zm-surface-3) !important;
+  border-radius: var(--zm-radius) !important;
+}
+
+/* Zoom sizes the avatar tile from JS; force it to the frame in both axes */
+.speaker-active-container__video-frame .video-avatar__avatar,
+.video-avatar__avatar {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+}
