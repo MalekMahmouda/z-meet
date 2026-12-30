@@ -184,3 +184,12 @@ export interface BridgeResult<T> {
   data?: T;
   error?: string;
 }
+
+/** Auto-update status surfaced to the interface. */
+export interface UpdateState {
+  status: 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'not-available' | 'error' | 'disabled';
+  currentVersion: string;
+  version?: string;
+  percent?: number;
+  message?: string;
+}
