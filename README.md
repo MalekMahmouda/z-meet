@@ -1,6 +1,6 @@
 # Z-Meet
 
-A custom Windows desktop client for Zoom meetings. Z-Meet wraps the **official Zoom Meeting SDK for Electron** in its own interface: its own navigation, design system, themes and meeting room chrome, while meetings themselves are real Zoom meetings.
+A custom Windows desktop client for Zoom meetings. Z-Meet hosts the **official Zoom Meeting SDK for Web** inside its own window: its own navigation, design system, themes, header and meeting frame, while the meeting itself is a real Zoom meeting drawn by Zoom's SDK.
 
 ![Z-Meet](docs/home.png)
 
@@ -9,10 +9,12 @@ A custom Windows desktop client for Zoom meetings. Z-Meet wraps the **official Z
 | Area | State |
 | --- | --- |
 | Application shell, navigation, themes, settings, profile, schedule, local history | Implemented and tested |
-| Zoom Meeting SDK integration (auth, join, audio, video, share, participants, chat, host mute-all, leave) | Implemented against the official wrapper API; requires Zoom's native binaries and your Meeting SDK credentials to run |
-| Zoom-native binaries | **Not included.** Zoom ships them from the App Marketplace under your account, so the app reports "SDK not installed" until you add them |
+| Zoom Meeting SDK integration (join, audio, video, share, participants, chat, host tools, leave) | Implemented with Zoom's Meeting SDK for Web, signed locally and served from a loopback host inside the app. Requires your Meeting SDK Client ID and Secret |
+| Zoom SDK assets | **Included** in the installer (`resources/zoom-sdk`, copied at build time by `scripts/copy-zoom-sdk.mjs`) |
+| Starting a brand-new meeting | **Not supported.** The Web SDK can join a meeting as host but cannot create one; that needs Zoom's REST API |
 | Meetings outside your own Zoom account | **Not without Zoom review.** Zoom's docs require app review plus a ZAK or OBF token for external meetings; internal meetings on the same account work with the app credentials alone |
-| Reactions, polls, Q&A, breakout rooms, Zoom contacts, cloud scheduling | Not supported by the Electron wrapper (or needs the Zoom REST API). Disabled in the UI, listed in About → Feature support |
+| Reactions, polls, Q&A, breakout rooms | Whatever his Zoom account shows inside Zoom's meeting view; Z-Meet does not drive them |
+| Zoom contacts, cloud scheduling | Needs the Zoom REST API. Z-Meet keeps local history and local scheduling instead |
 
 Z-Meet never simulates a meeting. When the SDK or the credentials are missing, the app says so and disables the controls that need them.
 
@@ -36,10 +38,18 @@ npm run dev               # Vite renderer + Electron with hot reload
 
 1. **Create the app.** In the Zoom App Marketplace, create a General app, open *Embed* and enable *Meeting SDK*. Copy the app's **Client ID** and **Client Secret** into `.env` as `ZOOM_SDK_KEY` and `ZOOM_SDK_SECRET`: Zoom's Meeting SDK JWT is signed with exactly those two values (older guides call them SDK Key and SDK Secret).
    Until Zoom reviews your app, the SDK can only join meetings that belong to your own Zoom account. Joining meetings outside it needs Zoom review plus a ZAK or OBF token.
-2. **Build Zoom's Electron wrapper on Windows.** Zoom does not ship a separate Electron SDK download: the wrapper (`github.com/zoom/meetingsdk-electron`) is an interface layer over the Meeting SDK for **Windows** and **macOS**, which you download from the *Embed* page of the same Zoom app (pick the Windows tab). Build the wrapper on Windows following its README (Node 20.17, Electron 39, protobuf 22.3, Visual Studio 2019+). The result is a native Node addon.
-3. **Point Z-Meet at it.** Put the built module in `resources/zoom-sdk/` before packaging, in the app's user data folder, or set `ZOOM_SDK_MODULE_PATH`. Z-Meet picks it up on the next *Re-check* in About.
+2. **Put the credentials where the app can read them.** Nothing has to be compiled. In the installed app open **Settings → Zoom**, press **Open .env folder**, and paste the two values into the `.env` file that opens:
 
-Optional host start: set `ZOOM_ZAK` (your Zoom Access Key) and `ZOOM_PERSONAL_MEETING_ID` to start your own meeting as host.
+   ```
+   ZOOM_SDK_KEY=your Client ID
+   ZOOM_SDK_SECRET=your Client Secret
+   ```
+
+   Save the file and press **Re-check**. The folder is `%APPDATA%\z-meet`. When running from source the same file can sit next to `package.json`.
+
+3. **Join a meeting.** Schedule a meeting in Zoom (or use one you already have), then join it from Z-Meet with its meeting number and passcode. Zoom's own pre-join screen appears inside Z-Meet's window, and the meeting opens with Z-Meet's frame around it.
+
+The secret is read only by the main process, which signs a short-lived meeting token; the renderer and the meeting page never see it, and it is never sent anywhere except Zoom.
 
 ## Build
 
@@ -72,8 +82,8 @@ electron/
   security.ts        navigation, window-open and permission policy
   store/             atomic JSON persistence for settings, profile, meetings
   zoom/
-    sdkLoader.ts     loads the native wrapper from known locations
-    zoomManager.ts   SDK lifecycle + controller adapter, capability-gated
+    webZoom.ts       loopback host + WebContentsView that runs Zoom's Web SDK
+    signature.ts     Meeting SDK JWT (HS256), Node only
     signature.ts     Meeting SDK JWT (HS256), Node only
     credentials.ts   .env / environment loading, never exposed to the UI
 server/index.ts      optional standalone signature service
@@ -90,5 +100,6 @@ Security posture: `contextIsolation` on, `nodeIntegration` off, sandboxed render
 ## Known limits
 
 - Zoom renders meeting video in its own native window; Z-Meet styles everything around it and can switch Zoom between gallery and speaker layout, but cannot restyle Zoom's video tiles.
-- The Electron wrapper is labelled "limited support" by Zoom. Where a controller is missing in your SDK build, Z-Meet reports the exact failure instead of silently doing nothing.
+- Zoom's Meeting SDK for Web owns the meeting view. Z-Meet styles it with CSS overrides and keeps every Zoom attribution, watermark and legal notice in place.
+- Where Zoom reports an error, Z-Meet shows Zoom's own message and code instead of a generic failure.
 - The Windows executable is unsigned, so SmartScreen will warn on first run.
