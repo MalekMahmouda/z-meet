@@ -1,10 +1,32 @@
 import { ipcMain, shell, type BrowserWindow } from 'electron';
 import { z } from 'zod';
 import { CHANNELS } from '../shared/channels';
-import type { AppSettings, Bootstrap, MeetingControl, MeetingRecord, Profile, ScheduledMeeting } from '../shared/types';
+import type {
+  AppSettings,
+  Bootstrap,
+  JoinRequest,
+  MeetingControl,
+  MeetingRecord,
+  MeetingSession,
+  Profile,
+  ScheduledMeeting,
+  SdkState,
+  StartRequest,
+} from '../shared/types';
 import type { MeetingsStore } from './store/meetingsStore';
 import type { SettingsStore } from './store/settingsStore';
-import type { ZoomManager } from './zoom/zoomManager';
+
+/** What the IPC layer needs from whichever Zoom backend is in use. */
+export interface ZoomBackend {
+  inspect(): SdkState;
+  initialize(): Promise<SdkState>;
+  join(request: JoinRequest): Promise<SdkState>;
+  start(request: StartRequest): Promise<SdkState>;
+  control(control: MeetingControl): Promise<{ ok: boolean; error?: string }>;
+  setVideoBounds(bounds: { x: number; y: number; width: number; height: number } | null): void;
+  describe(): SdkState;
+  sessionSnapshot(): MeetingSession;
+}
 
 const themeSchema = z.enum(['dark', 'light', 'system']);
 
@@ -109,7 +131,7 @@ const boundsSchema = z
 export interface IpcDeps {
   settings: SettingsStore;
   meetings: MeetingsStore;
-  zoom: ZoomManager;
+  zoom: ZoomBackend;
   getWindow: () => BrowserWindow | null;
   appMeta: Bootstrap['app'];
   capabilities: Bootstrap['capabilities'];
