@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, nativeTheme, Notification } from 'electron';
+import { app, BrowserWindow, ipcMain, nativeTheme, Notification, session } from 'electron';
 import { join } from 'node:path';
 import { EVENTS } from '../shared/channels';
 import { CAPABILITIES } from '../shared/capabilities';
@@ -216,6 +216,19 @@ if (!gotLock) {
     });
 
     startReminderLoop();
+
+    // Only the meeting view served from our own loopback server may ask for
+    // the camera, the microphone or the screen. Everything else is denied.
+    session.defaultSession.setPermissionRequestHandler((contents, permission, callback) => {
+      const url = contents.getURL();
+      const fromMeetingView = /^https?:\/\/127\.0\.0\.1:/.test(url);
+      const mediaPermission =
+        permission === 'media' ||
+        permission === ('display-capture' as string) ||
+        permission === ('audioCapture' as string) ||
+        permission === ('videoCapture' as string);
+      callback(fromMeetingView && mediaPermission);
+    });
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) mainWindow = createWindow();
