@@ -1,15 +1,18 @@
 import { app, BrowserWindow, ipcMain, nativeTheme, Notification, session } from 'electron';
 import { join } from 'node:path';
-import { EVENTS } from '../shared/channels';
+import { CHANNELS, EVENTS } from '../shared/channels';
 import { CAPABILITIES } from '../shared/capabilities';
 import type { MeetingSession, ScheduledMeeting, SdkState } from '../shared/types';
 import { registerIpc } from './ipc';
+import { Updater } from './updater';
 import { applySecurityPolicy } from './security';
 import { MeetingsStore } from './store/meetingsStore';
 import { SettingsStore } from './store/settingsStore';
 import { WebZoomManager } from './zoom/webZoom';
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL ?? null;
+
+let updater: Updater | null = null;
 const isDev = Boolean(DEV_URL);
 
 let mainWindow: BrowserWindow | null = null;
@@ -174,6 +177,21 @@ if (!gotLock) {
     ipcMain.handle('meeting:config', () => zoomManager.takeConfig());
     ipcMain.on('meeting:event', (_event, payload: unknown) => zoomManager.handlePageEvent(payload));
 
+    // Auto-update: the packaged app checks the GitHub release it was built
+    // from, verifies the sha512 in latest.yml and installs on restart.
+    updater = new Updater((state) => {
+      mainWindow?.webContents.send(EVENTS.updateState, state);
+    });
+    ipcMain.handle(CHANNELS.updateCheck, async () => {
+      const current = updater;
+      if (!current) return { ok: false, error: 'The updater is not ready.' };
+      return { ok: true, data: await current.check() };
+    });
+    ipcMain.handle(CHANNELS.updateInstall, async () => {
+      updater?.install();
+      return { ok: true };
+    });
+
     registerIpc({
       settings: settingsStore,
       meetings: meetingsStore,
@@ -187,6 +205,8 @@ if (!gotLock) {
       },
       capabilities: CAPABILITIES,
     });
+
+    updater?.init();
 
     // Development aid: ZMEET_AUTOJOIN=<meeting number> opens a meeting at
     // startup so the meeting view can be checked on a headless box.
