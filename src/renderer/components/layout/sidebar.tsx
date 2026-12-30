@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Home, Info, Settings, User, Video } from 'lucide-react';
+import { Home, Info, Settings, User, Users, Video } from 'lucide-react';
 import type { NavSection } from '../../../../shared/types';
 import { cn } from '../../lib/cn';
 import { BrandLockup } from './brand';
@@ -7,6 +7,7 @@ import { BrandLockup } from './brand';
 const NAV: Array<{ id: NavSection; label: string; icon: React.ReactNode }> = [
   { id: 'home', label: 'Home', icon: <Home /> },
   { id: 'meetings', label: 'Meetings', icon: <Video /> },
+  { id: 'contacts', label: 'Contacts', icon: <Users /> },
   { id: 'settings', label: 'Settings', icon: <Settings /> },
   { id: 'profile', label: 'Profile', icon: <User /> },
   { id: 'about', label: 'About', icon: <Info /> },
@@ -55,7 +56,18 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="mt-auto space-y-3 p-3">
+      <div className="relative mt-auto space-y-3 p-3">
+        <svg viewBox="0 0 220 90" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-16 h-24 w-full opacity-[0.5]">
+          <defs>
+            <linearGradient id="sidebar-ridge" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.05" />
+              <stop offset="50%" stopColor="var(--accent)" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.05" />
+            </linearGradient>
+          </defs>
+          <path d="M0 78 L28 52 L44 62 L70 30 L92 58 L112 44 L136 66 L160 40 L182 60 L206 48 L220 62" fill="none" stroke="url(#sidebar-ridge)" strokeWidth="1.2" />
+          <path d="M0 88 L34 70 L58 76 L84 58 L108 72 L132 62 L158 74 L184 62 L208 70 L220 64" fill="none" stroke="url(#sidebar-ridge)" strokeWidth="0.9" strokeOpacity="0.6" />
+        </svg>
         <div className="rounded-[var(--radius-control)] border border-line bg-surface-2/60 p-3">
           <p className="text-[11.5px] font-medium leading-snug text-fg-soft">
             Stay focused.
