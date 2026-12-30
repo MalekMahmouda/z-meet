@@ -268,7 +268,7 @@ export class WebZoomManager extends EventEmitter {
         .filter((entry) => entry.label.length > 0);
       for (const { label, delay } of clicks) {
         setTimeout(() => {
-          const script = `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === ${JSON.stringify(label)}); if (b) { b.click(); return true; } return false; })()`;
+          const script = `(() => { const want = ${JSON.stringify(label)}; const all = [...document.querySelectorAll('button, [role="button"]')]; const b = all.find((x) => x.textContent.trim() === want) || all.find((x) => (x.getAttribute('aria-label') || '').toLowerCase().includes(want.toLowerCase())); if (b) { b.click(); return true; } return false; })()`;
           void view.webContents
             .executeJavaScript(script)
             .then((clicked: boolean) => console.log('[meeting-autoclick]', label, clicked))
@@ -289,8 +289,9 @@ export class WebZoomManager extends EventEmitter {
           const ai = [...document.querySelectorAll('*')].filter((el) => el.children.length === 0 && /zoom ai|new home for/i.test(el.textContent || '')).slice(0, 6).map((el) => ({ text: (el.textContent || '').slice(0, 60), chain: chain(el), rect: rect(el) }));
           const names = [...document.querySelectorAll('*')].filter((el) => el.children.length === 0 && (el.textContent || '').trim() === 'Malek Mahmoud').map((el) => ({ chain: chain(el), rect: rect(el) }));
           const iframes = [...document.querySelectorAll('iframe')].map((f) => ({ src: f.src, rect: rect(f) }));
+          const buttons = [...document.querySelectorAll('button, [role="button"], [aria-label]')].map((el) => ({ t: (el.textContent || '').trim().slice(0, 24), a: el.getAttribute('aria-label') || '', ti: el.getAttribute('title') || '', cls: (typeof el.className === 'string' ? el.className : '').slice(0, 40) })).filter((b) => b.a || b.t).slice(0, 60);
           const big = [...document.querySelectorAll('#zmmtg-root *')].map((el) => { const r = el.getBoundingClientRect(); return { el, r }; }).filter((x) => x.r.width * x.r.height > innerWidth * innerHeight * 0.35).map((x) => ({ chain: chain(x.el), rect: { x: Math.round(x.r.x), y: Math.round(x.r.y), w: Math.round(x.r.width), h: Math.round(x.r.height) }, bg: getComputedStyle(x.el).backgroundColor, pos: getComputedStyle(x.el).position, pad: getComputedStyle(x.el).padding })).slice(0, 24);
-          return JSON.stringify({ size: { w: innerWidth, h: innerHeight }, roots, ai, names, iframes, big }, null, 1);
+          return JSON.stringify({ size: { w: innerWidth, h: innerHeight }, roots, ai, names, iframes, big, buttons }, null, 1);
         })()`;
         void view.webContents
           .executeJavaScript(script)
