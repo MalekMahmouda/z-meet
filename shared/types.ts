@@ -5,7 +5,7 @@
  */
 
 export type ThemeMode = 'dark' | 'light' | 'system';
-export type NavSection = 'home' | 'meetings' | 'settings' | 'profile' | 'about';
+export type NavSection = 'home' | 'meetings' | 'contacts' | 'settings' | 'profile' | 'about';
 export type MeetingRole = 'host' | 'participant';
 export type MeetingView = 'gallery' | 'speaker';
 
@@ -60,6 +60,8 @@ export interface MeetingRecord {
   endedAt: string | null;
   durationSeconds: number;
   participantCount: number;
+  /** Display names seen in the meeting, used to build the local contacts list. */
+  participants?: string[];
 }
 
 export interface ScheduledMeeting {
