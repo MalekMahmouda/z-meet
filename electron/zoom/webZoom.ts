@@ -246,7 +246,11 @@ export class WebZoomManager extends EventEmitter {
     view.webContents.on('console-message', (_event, _level, message) => {
       console.log('[meeting-page]', message);
     });
-    void view.webContents.loadURL(`${this.origin}/page/meeting.html`);
+    // Component View is the newer surface (Z-Meet draws its own toolbar) but it
+    // is still being finished, so the shipped default stays the client view
+    // until it matches. ZMEET_MEETING_UI=component opts in.
+    const page = process.env.ZMEET_MEETING_UI === 'component' ? 'component.html' : 'meeting.html';
+    void view.webContents.loadURL(`${this.origin}/page/${page}`);
     this.applyBounds();
     view.webContents.once('did-finish-load', () => this.applyTheme());
 
@@ -395,9 +399,12 @@ export class WebZoomManager extends EventEmitter {
   private async ensureServer(): Promise<void> {
     if (this.server && this.origin) return;
     const pageRoot = resolve(__dirname, 'meeting-view');
+    // One source of truth for the SDK assets: resources/zoom-sdk, produced by
+    // scripts/copy-zoom-sdk.mjs. Packaged builds read it from the app's
+    // resources folder; development reads the same folder in the repo.
     const sdkRoot = app.isPackaged
       ? resolve(this.options.resourcesPath, 'zoom-sdk')
-      : resolve(this.options.appPath, 'node_modules', '@zoom', 'meetingsdk', 'dist');
+      : resolve(this.options.appPath, 'resources', 'zoom-sdk');
     const server = createServer((req, res) => void this.serve(req, res, pageRoot, sdkRoot));
     await new Promise<void>((resolveListen, rejectListen) => {
       server.once('error', rejectListen);
