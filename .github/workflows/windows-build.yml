@@ -45,7 +45,7 @@ jobs:
       # has to run the bundler.
       - run: npm install --no-audit --no-fund
       - name: Package Windows app and installer
-        run: npx electron-builder --win --x64
+        run: npx electron-builder --win --x64 --publish never
       - name: Publish the installer to a release
         if: github.ref == 'refs/heads/main'
         shell: pwsh
