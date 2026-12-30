@@ -151,3 +151,19 @@ body {
 .zmeet-zoom-root .zoom-MuiButton-root:hover {
   background: var(--zm-accent-dim) !important;
 }
+
+/* Zoom's self-view widget duplicates the participant tile; the meeting view
+   itself is the other draggable box. Hide the small one, fill with the big. */
+.zmeet-zoom-root .react-draggable.zoom-MuiBox-root.css-cwho2j {
+  display: none !important;
+}
+.zmeet-zoom-root .zoom-MuiPaper-root.css-woj72k {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+}
+.zmeet-zoom-root .zoom-MuiPaper-root.css-108w4cc {
+  display: flex !important;
+  flex-direction: column !important;
+}
