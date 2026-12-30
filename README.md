@@ -99,7 +99,7 @@ Security posture: `contextIsolation` on, `nodeIntegration` off, sandboxed render
 
 ## Known limits
 
-- Zoom renders meeting video in its own native window; Z-Meet styles everything around it and can switch Zoom between gallery and speaker layout, but cannot restyle Zoom's video tiles.
+- Zoom renders meeting video in its own native window; Z-Meet styles everything around it but cannot restyle Zoom's video tiles. The gallery and speaker layout is switched in Zoom's own View control inside the meeting.
 - Zoom's Meeting SDK for Web owns the meeting view. Z-Meet styles it with CSS overrides and keeps every Zoom attribution, watermark and legal notice in place.
 - Where Zoom reports an error, Z-Meet shows Zoom's own message and code instead of a generic failure.
 - The Windows executable is unsigned, so SmartScreen will warn on first run.
