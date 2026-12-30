@@ -20,10 +20,31 @@ rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
 
 cpSync(join(source, 'lib'), join(target, 'lib'), { recursive: true });
+
+// Component view ships its own static UI bundle next to the SDK.
+if (existsSync(join(source, 'ui'))) {
+  cpSync(join(source, 'ui'), join(target, 'ui'), { recursive: true });
+}
 const bundles = readdirSync(source).filter((name) => /^zoom-meeting-.*\.min\.js$/.test(name));
 if (bundles.length === 0) {
   console.error('[zoom-sdk] no zoom-meeting-*.min.js bundle found.');
   process.exit(1);
 }
 for (const bundle of bundles) cpSync(join(source, bundle), join(target, bundle));
-console.log(`[zoom-sdk] copied lib/ and ${bundles.join(', ')} to ${target}`);
+
+// Component view is a UMD bundle that takes React 18 from globals; Z-Meet's own
+// renderer runs React 19, so the meeting page gets its own React 18 build.
+const reactDir = join(target, 'react');
+mkdirSync(reactDir, { recursive: true });
+const reactFiles = [
+  ['node_modules/react18/umd/react.production.min.js', 'react.production.min.js'],
+  ['node_modules/react-dom18/umd/react-dom.production.min.js', 'react-dom.production.min.js'],
+];
+for (const [from, to] of reactFiles) {
+  if (!existsSync(from)) {
+    console.error(`[zoom-sdk] ${from} is missing. Run npm install first.`);
+    process.exit(1);
+  }
+  cpSync(from, join(reactDir, to));
+}
+console.log(`[zoom-sdk] copied lib/, ui/, react 18 and ${bundles.join(', ')} to ${target}`);
