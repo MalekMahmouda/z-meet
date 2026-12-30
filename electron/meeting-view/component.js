@@ -100,6 +100,16 @@
       }
     });
 
+    // Development aid: lets the main process log what Zoom actually rendered,
+    // so the skin can target real elements instead of guesses.
+    setTimeout(() => {
+      try {
+        report({ type: 'dom', html: root.innerHTML.slice(0, 20000) });
+      } catch (error) {
+        console.warn('dom dump failed', error);
+      }
+    }, 4000);
+
     // Zoom's own participant events keep Z-Meet's counts honest.
     try {
       client.on('user-added', (payload) => {
