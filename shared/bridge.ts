@@ -1,4 +1,5 @@
 import type {
+  UpdateState,
   AppSettings,
   Bootstrap,
   BridgeResult,
@@ -37,6 +38,10 @@ export interface ZMeetBridge {
     toggleMaximize(): Promise<BridgeResult<void>>;
     close(): Promise<BridgeResult<void>>;
   };
+  updates: {
+    check(): Promise<BridgeResult<UpdateState>>;
+    install(): Promise<BridgeResult<void>>;
+  };
   system: {
     openExternal(url: string): Promise<BridgeResult<void>>;
     applyTheme(theme: AppSettings['theme']): void;
@@ -45,6 +50,7 @@ export interface ZMeetBridge {
   on: {
     sdkState(listener: (state: SdkState) => void): () => void;
     session(listener: (session: MeetingSession) => void): () => void;
+    updateState(listener: (state: UpdateState) => void): () => void;
     windowState(listener: (state: { maximized: boolean }) => void): () => void;
   };
   meta: { platform: string; electron: string };
