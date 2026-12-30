@@ -93,20 +93,20 @@ export function HomeScreen({ onNavigate }: { onNavigate: (section: NavSection) =
               <span className="bg-gradient-to-r from-accent to-accent/70 bg-clip-text text-transparent">{firstName}</span>
             </h1>
             <p className="mt-3 max-w-md text-[13px] leading-relaxed text-muted">
-              One workspace for your Zoom meetings: start, join and schedule without leaving Z-Meet.
+              One workspace for your Zoom meetings: join, start your personal meeting and schedule without leaving Z-Meet.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-2">
+              <Button variant="primary" size="lg" onClick={() => onNavigate('meetings')}>
+                <ArrowRight /> Join meeting
+              </Button>
               <StartDialog
                 onFallbackToJoin={() => onNavigate('meetings')}
                 trigger={
-                  <Button variant="primary" size="lg">
-                    <Video /> Start meeting
+                  <Button variant="secondary" size="lg">
+                    <Video /> Start with personal ID
                   </Button>
                 }
               />
-              <Button variant="secondary" size="lg" onClick={() => onNavigate('meetings')}>
-                <ArrowRight /> Join meeting
-              </Button>
               <ScheduleDialog
                 trigger={
                   <Button variant="outline" size="lg">
