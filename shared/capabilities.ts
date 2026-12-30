@@ -1,19 +1,18 @@
 import type { Capability } from './types';
 
 /**
- * Feature matrix for the Zoom Meeting SDK Electron wrapper.
+ * Feature matrix for the Zoom Meeting SDK for Web (client view, 6.10.x).
  *
- * Source: Zoom's Meeting SDK Electron documentation and the wrapper module map
- * (developers.zoom.us/docs/meeting-sdk/electron, module reference for
- * zoom_meeting, zoom_meeting_audio, zoom_meeting_video, zoom_meeting_share,
- * zoom_meeting_participants_ctrl, zoom_meeting_chat, zoom_meeting_recording,
- * zoom_setting_*, zoom_rawdata, zoom_meeting_polling, zoom_meeting_qa,
- * zoom_meeting_whiteboard). Zoom labels the wrapper "limited support" and
- * recommends the native Windows/macOS SDKs for most integrations.
+ * Source: developers.zoom.us/docs/meeting-sdk/web and the SDK's own type
+ * definitions (ZoomMtg.init / join, inMeetingServiceListener). Z-Meet hosts the
+ * SDK inside its own window: Zoom draws the meeting, Z-Meet keeps its frame,
+ * history, contacts and settings around it.
  *
- * Entries are deliberately conservative: anything the wrapper does not expose a
- * documented module for is marked unsupported rather than guessed, and the UI
- * disables those controls instead of pretending they work.
+ * Two honest limits run through this list:
+ *  - The Web SDK can join a meeting, but it cannot create one. That needs
+ *    Zoom's REST API, so "start a meeting" stays unsupported here.
+ *  - Controls inside Zoom's meeting view (audio, video, share, chat, host
+ *    actions) are owned by the SDK, not by Z-Meet's own buttons.
  */
 export const CAPABILITIES: Capability[] = [
   {
@@ -21,105 +20,105 @@ export const CAPABILITIES: Capability[] = [
     label: 'Join a meeting',
     group: 'meeting',
     support: 'supported',
-    note: 'zoom_meeting join with a server-signed SDK JWT.',
+    note: 'Joined with a server-signed SDK JWT inside Zoom\'s own meeting view.',
   },
   {
     id: 'start',
     label: 'Start a meeting as host',
     group: 'meeting',
-    support: 'supported',
-    note: 'zoom_meeting start. Requires a host account (ZAK) for meetings you own.',
+    support: 'unsupported',
+    note: 'Creating a meeting needs Zoom\'s REST API. Schedule it in Zoom, then join it here as host.',
   },
   {
     id: 'audio',
     label: 'Microphone control',
     group: 'audio-video',
     support: 'supported',
-    note: 'zoom_meeting_audio mute/unmute and device selection.',
+    note: 'Zoom\'s meeting view owns the microphone, the device picker and mute.',
   },
   {
     id: 'video',
     label: 'Camera control',
     group: 'audio-video',
     support: 'supported',
-    note: 'zoom_meeting_video start/stop and device selection.',
+    note: 'Camera on/off and device choice live in Zoom\'s meeting view.',
   },
   {
     id: 'share',
     label: 'Screen sharing',
     group: 'audio-video',
     support: 'supported',
-    note: 'zoom_meeting_share start/stop share.',
+    note: 'Screen share is started from Zoom\'s meeting view.',
   },
   {
     id: 'gallery',
     label: 'Gallery and speaker view',
     group: 'meeting',
-    support: 'partial',
-    note: 'The wrapper renders Zoom video into a native window. Z-Meet can switch Zoom between gallery and speaker layout; it cannot restyle Zoom video tiles itself.',
+    support: 'supported',
+    note: 'Switched inside Zoom\'s view. Z-Meet cannot restyle Zoom\'s video tiles.',
   },
   {
     id: 'participants',
     label: 'Participants panel',
     group: 'collaboration',
     support: 'supported',
-    note: 'zoom_meeting_participants_ctrl participant list and change events.',
+    note: 'Join and leave events feed Z-Meet\'s participant count, meeting history and contacts.',
   },
   {
     id: 'chat',
     label: 'In-meeting chat',
     group: 'collaboration',
     support: 'supported',
-    note: 'zoom_meeting_chat send/receive for in-meeting chat.',
+    note: 'In-meeting chat is used inside Zoom\'s meeting view.',
   },
   {
     id: 'host-controls',
-    label: 'Host controls (mute all)',
+    label: 'Host controls',
     group: 'host',
     support: 'partial',
-    note: 'Participants controller exposes mute-all and per-participant mute. Waiting room, co-host assignment and recording prompts are not exposed by the wrapper.',
+    note: 'Mute-all, waiting room and co-host actions sit inside Zoom\'s view when he joins as host; Z-Meet\'s own buttons do not drive them.',
   },
   {
     id: 'recording',
-    label: 'Local recording',
+    label: 'Recording',
     group: 'host',
-    support: 'partial',
-    note: 'zoom_meeting_recording can start/stop local recording, but the wrapper has no consent UI. Z-Meet asks the host to confirm before starting.',
+    support: 'unsupported',
+    note: 'The Web SDK cannot record locally. Cloud recording, if his Zoom account allows it, is started from Zoom itself.',
   },
   {
     id: 'reactions',
     label: 'Meeting reactions',
     group: 'collaboration',
-    support: 'unsupported',
-    note: 'The Electron wrapper publishes no reactions module. Z-Meet hides reactions instead of faking them.',
+    support: 'partial',
+    note: 'Whatever his Zoom account exposes inside the meeting view. Z-Meet does not control reactions.',
   },
   {
     id: 'breakout',
     label: 'Breakout rooms',
     group: 'host',
     support: 'partial',
-    note: 'The wrapper exposes breakout-room callbacks, but no stable create/assign API in the documented surface, so Z-Meet does not surface them.',
+    note: 'Available inside Zoom\'s view when the account allows it and he is host. Z-Meet does not drive them.',
   },
   {
     id: 'polls',
     label: 'Polls and Q&A',
     group: 'collaboration',
-    support: 'unsupported',
-    note: 'Polling and Q&A modules exist in the native SDK, but are not part of the documented Electron wrapper surface Z-Meet targets.',
+    support: 'partial',
+    note: 'Available inside Zoom\'s view when the account enables them. Z-Meet does not drive them.',
   },
   {
     id: 'contacts',
     label: 'Account contacts and cloud meetings',
     group: 'account',
     support: 'unsupported',
-    note: 'Requires Zoom REST API + OAuth, which the Meeting SDK does not provide. Z-Meet keeps its own local meeting history instead.',
+    note: 'Requires Zoom\'s REST API with OAuth. Z-Meet keeps its own local history and contacts instead.',
   },
   {
     id: 'schedule-cloud',
     label: 'Schedule meetings on your Zoom account',
     group: 'account',
     support: 'unsupported',
-    note: 'Creating Zoom meetings needs the REST API with OAuth. Z-Meet schedules locally and links each entry to its meeting ID.',
+    note: 'Creating Zoom meetings needs the REST API. Z-Meet schedules locally and links each entry to its meeting ID.',
   },
 ];
 
