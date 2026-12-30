@@ -263,3 +263,44 @@ a {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--zm-accent-dim);
 }
+
+/* ---------- pass 2 refinements ---------- */
+/* the meeting stage gets a soft vignette so video sits inside Z-Meet, not a
+   flat grey rectangle */
+#zoom-ui-root,
+.meeting-app {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(57, 242, 126, 0.05), transparent 55%),
+    var(--zm-bg) !important;
+}
+
+/* name tags read as Z-Meet pills, not plain text on the tile */
+.video-tile .name,
+.video-tile .display-name,
+.name-tag,
+.speaker-bar,
+.video-avatar-name {
+  background: rgba(7, 10, 9, 0.82) !important;
+  border: 1px solid var(--zm-line-soft) !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* toolbar labels: small caps, wide tracking, our muted ink */
+.footer button span,
+.controls-container button span,
+.toolbar-container button span {
+  font-size: 10.5px !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: inherit !important;
+}
+
+/* the meeting stage keeps a hairline frame inside our window */
+.meeting-app .video-container,
+.meeting-app .gallery-video-container,
+.video-tile {
+  box-shadow: inset 0 0 0 1px var(--zm-line-soft) !important;
+}
