@@ -6,19 +6,22 @@ import {
   Check,
   Clock3,
   Copy,
+  Crown,
   Hash,
   Link2,
+  Mic,
   Plus,
-  ShieldAlert,
   Video,
+  VideoOff,
   Wifi,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { MeetingRecord, NavSection, ScheduledMeeting } from '../../../shared/types';
-import { HeroBackdrop } from '../components/layout/hero-backdrop';
+import { HeroBackdrop, HeroFigure } from '../components/layout/hero-backdrop';
 import { ScheduleDialog } from '../components/meeting/schedule-dialog';
 import { StartDialog } from '../components/meeting/start-dialog';
-import { Badge, StatusDot } from '../components/ui/badge';
+import { Badge } from '../components/ui/badge';
+import { Avatar } from '../components/ui/avatar';
 import { Button } from '../components/ui/button';
 import { EmptyState } from '../components/ui/empty-state';
 import { Panel, PanelBody, PanelHeader } from '../components/ui/panel';
@@ -26,7 +29,7 @@ import { Tooltip } from '../components/ui/tooltip';
 import { useApp } from '../state/AppState';
 import { cn } from '../lib/cn';
 import { formatDateTime, formatDuration, formatMeetingId, formatRelative, formatTime } from '../lib/format';
-import { useClipboard, useNow } from '../lib/hooks';
+import { useCameraPreview, useClipboard, useMediaDevices, useMicLevel, useNow } from '../lib/hooks';
 
 function greeting(now: Date): string {
   const hour = now.getHours();
@@ -37,10 +40,17 @@ function greeting(now: Date): string {
 }
 
 export function HomeScreen({ onNavigate }: { onNavigate: (section: NavSection) => void }): React.ReactElement {
-  const { profile, meetings, scheduled, sdk, settings, initializeSdk, refreshSdk } = useApp();
+  const { profile, meetings, scheduled, sdk, settings, refreshSdk } = useApp();
   const copy = useClipboard();
   const now = useNow(30_000);
   const [copied, setCopied] = useState<string | null>(null);
+  const [previewOn, setPreviewOn] = useState(true);
+  const { devices } = useMediaDevices();
+  const cameraId = settings.videoInputId ?? devices.find((device) => device.kind === 'videoinput')?.deviceId ?? null;
+  const micId = settings.audioInputId ?? devices.find((device) => device.kind === 'audioinput')?.deviceId ?? null;
+  const preview = useCameraPreview(cameraId, previewOn);
+  const mic = useMicLevel(micId, previewOn);
+  const audioLabel = mic.error ? 'microphone unavailable' : mic.level > 0.04 ? 'microphone live' : 'microphone idle';
 
   const upcoming = useMemo(
     () =>
@@ -63,22 +73,24 @@ export function HomeScreen({ onNavigate }: { onNavigate: (section: NavSection) =
 
   return (
     <div className="mx-auto w-full max-w-[1180px] px-7 py-6">
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_228px]">
       <motion.section
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
         className="relative overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface"
       >
-        <HeroBackdrop className="pointer-events-none absolute inset-y-0 right-0 h-full w-[54%] opacity-90 [mask-image:linear-gradient(to_right,transparent,black_28%)]" />
-        <div className="relative flex flex-col gap-6 px-7 py-7 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+        <HeroBackdrop className="pointer-events-none absolute inset-y-0 right-0 h-full w-[64%] opacity-90 [mask-image:linear-gradient(to_right,transparent,black_22%)]" />
+        <HeroFigure className="pointer-events-none absolute -bottom-1 right-6 hidden h-[184px] w-[284px] opacity-95 lg:block" />
+        <div className="relative flex flex-col gap-6 px-7 py-7">
+          <div className="max-w-[520px]">
             <p className="text-[11.5px] font-medium uppercase tracking-[0.1em] text-muted">
               {greeting(new Date(now))}
             </p>
-            <h1 className="mt-2 text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-fg">
+            <h1 className="mt-2 text-[38px] font-semibold leading-[1.08] tracking-[-0.035em] text-fg">
               Welcome back,
               <br />
-              <span className="text-accent">{firstName}</span>
+              <span className="bg-gradient-to-r from-accent to-accent/70 bg-clip-text text-transparent">{firstName}</span>
             </h1>
             <p className="mt-3 max-w-md text-[13px] leading-relaxed text-muted">
               One workspace for your Zoom meetings: start, join and schedule without leaving Z-Meet.
@@ -105,26 +117,23 @@ export function HomeScreen({ onNavigate }: { onNavigate: (section: NavSection) =
             </div>
           </div>
 
-          <div className="w-full max-w-[240px] rounded-[var(--radius-control)] border border-line bg-surface-2/90 p-4 shadow-sm backdrop-blur">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Session</span>
-              <StatusDot tone={sdk.status === 'ready' ? 'accent' : sdk.status === 'error' ? 'danger' : 'neutral'} />
-            </div>
-            <p className="mt-2 text-[12.5px] font-medium text-fg">{sdkLabel(sdk.status)}</p>
-            <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-muted">{sdk.message ?? 'Checking the Zoom SDK.'}</p>
-            <div className="mt-3 flex items-center gap-1.5">
-              <Button size="sm" variant="secondary" onClick={() => void refreshSdk()}>
-                Re-check
-              </Button>
-              {sdk.status === 'idle' ? (
-                <Button size="sm" variant="primary" onClick={() => void initializeSdk()}>
-                  Connect
-                </Button>
-              ) : null}
-            </div>
-          </div>
         </div>
       </motion.section>
+
+        <div className="flex flex-col items-center justify-center rounded-[var(--radius-panel)] border border-line bg-surface p-4 text-center">
+          <div className="relative mx-auto w-fit">
+            <Avatar name={profile.displayName || 'Z'} src={profile.avatarDataUrl} size={56} className="text-[16px]" />
+            <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-surface-2 bg-accent" />
+          </div>
+          <p className="mt-3 truncate text-[13px] font-semibold text-fg">{profile.displayName || 'Your profile'}</p>
+          <p className="mt-0.5 flex items-center justify-center gap-1 text-[10.5px] font-medium uppercase tracking-[0.08em] text-accent">
+            <Crown className="size-3" /> {profile.role || 'Host'}
+          </p>
+          <Button size="sm" variant="secondary" className="mt-3 w-full" onClick={() => onNavigate('profile')}>
+            Account settings <ArrowRight />
+          </Button>
+        </div>
+      </div>
 
       <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <Panel>
@@ -199,43 +208,40 @@ export function HomeScreen({ onNavigate }: { onNavigate: (section: NavSection) =
         </Panel>
 
         <Panel>
-          <PanelHeader title="Zoom SDK" icon={<Wifi />} />
-          <PanelBody className="space-y-3">
-            <dl className="space-y-2 text-[12px]">
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-muted">Status</dt>
-                <dd>
-                  <Badge tone={sdk.status === 'ready' || sdk.status === 'in-meeting' ? 'accent' : sdk.status === 'error' ? 'danger' : 'neutral'}>
-                    {sdkLabel(sdk.status)}
-                  </Badge>
-                </dd>
+          <PanelHeader
+            title="Live preview"
+            icon={<Camera />}
+            action={
+              <Button size="sm" variant="ghost" onClick={() => setPreviewOn((current) => !current)}>
+                {previewOn ? <VideoOff /> : <Video />}
+                {previewOn ? 'Stop' : 'Start'}
+              </Button>
+            }
+          />
+          <PanelBody className="space-y-2">
+            <div className="relative aspect-video overflow-hidden rounded-[var(--radius-control)] border border-line bg-surface-2">
+              <video
+                ref={preview.videoRef}
+                muted
+                playsInline
+                className={cn('size-full object-cover', settings.mirrorPreview && '-scale-x-100', !preview.ready && 'opacity-0')}
+              />
+              {!preview.ready ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-4 text-center">
+                  <Video className="size-4 text-muted" />
+                  <p className="text-[11px] leading-relaxed text-muted">{preview.error ?? 'Camera is off'}</p>
+                </div>
+              ) : null}
+              <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] text-white/85">
+                <Mic className="size-2.5" /> {audioLabel}
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-muted">Credentials</dt>
-                <dd className="text-fg-soft">{sdk.credentialsConfigured ? 'Configured' : 'Missing'}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-muted">Version</dt>
-                <dd className="font-mono text-[11.5px] text-fg-soft">{sdk.sdkVersion ?? 'not loaded'}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-muted">Source</dt>
-                <dd className="max-w-[55%] truncate text-right text-[11.5px] text-fg-soft">{sdk.sdkSource ?? 'not found'}</dd>
-              </div>
-            </dl>
-            {sdk.status === 'unavailable' || sdk.status === 'unconfigured' ? (
-              <div className="flex items-start gap-2 rounded-[var(--radius-control)] border border-line bg-surface-2 p-2.5 text-[11.5px] leading-relaxed text-muted">
-                <ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-warning" />
-                <span>{sdk.detail ?? sdk.message}</span>
-              </div>
-            ) : null}
-            <Button size="sm" variant="secondary" className="w-full" onClick={() => onNavigate('about')}>
-              SDK details and setup
-            </Button>
+            </div>
+            <p className="text-[10.5px] leading-relaxed text-muted">
+              Local camera and microphone, nothing sent anywhere. This is the same device the join form uses.
+            </p>
           </PanelBody>
         </Panel>
       </div>
-
       <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <Panel className="lg:col-span-2">
           <PanelHeader
@@ -271,6 +277,7 @@ export function HomeScreen({ onNavigate }: { onNavigate: (section: NavSection) =
           </PanelBody>
         </Panel>
 
+        <div className="space-y-4">
         <Panel>
           <PanelHeader title="Quick tools" icon={<Wifi />} />
           <PanelBody>
@@ -282,6 +289,42 @@ export function HomeScreen({ onNavigate }: { onNavigate: (section: NavSection) =
             </div>
           </PanelBody>
         </Panel>
+
+        <Panel>
+          <PanelHeader
+            title="Zoom SDK"
+            icon={<Wifi />}
+            action={
+              <Button size="sm" variant="ghost" onClick={() => void refreshSdk()}>
+                Re-check
+              </Button>
+            }
+          />
+          <PanelBody className="space-y-3">
+            <dl className="space-y-2 text-[12px]">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted">Status</dt>
+                <dd>
+                  <Badge tone={sdk.status === 'ready' || sdk.status === 'in-meeting' ? 'accent' : sdk.status === 'error' ? 'danger' : 'neutral'}>
+                    {sdkLabel(sdk.status)}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted">Credentials</dt>
+                <dd className="text-fg-soft">{sdk.credentialsConfigured ? 'Configured' : 'Missing'}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted">Version</dt>
+                <dd className="font-mono text-[11.5px] text-fg-soft">{sdk.sdkVersion ?? 'not loaded'}</dd>
+              </div>
+            </dl>
+            <Button size="sm" variant="secondary" className="w-full" onClick={() => onNavigate('about')}>
+              SDK details and setup
+            </Button>
+          </PanelBody>
+        </Panel>
+        </div>
       </div>
     </div>
   );
