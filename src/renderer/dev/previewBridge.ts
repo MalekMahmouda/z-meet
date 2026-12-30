@@ -7,6 +7,7 @@ import type {
   Profile,
   ScheduledMeeting,
   SdkState,
+  UpdateState,
 } from '../../../shared/types';
 import { CAPABILITIES } from '../../../shared/capabilities';
 
@@ -176,12 +177,17 @@ export function createPreviewBridge(): ZMeetBridge {
       toggleMaximize: async () => ok(undefined),
       close: async () => ok(undefined),
     },
-    system: {
+    updates: {
+    check: async () => ({ ok: true, data: { status: 'disabled', currentVersion: '0.0.0-preview', message: 'Updates are checked in the installed app.' } }),
+    install: async () => ({ ok: true }),
+  },
+  system: {
       openExternal: async () => ok(undefined),
       applyTheme: () => undefined,
       applyLoginItem: () => undefined,
     },
     on: {
+    updateState: (_listener: (state: UpdateState) => void) => () => undefined,
       sdkState: (listener) => {
         sdkListeners.add(listener);
         return () => sdkListeners.delete(listener);
