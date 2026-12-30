@@ -17,8 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20.17.0'
-          cache: npm
-      - run: npm install --no-audit --no-fund
+      # Install without the lockfile: npm's optional-dependency handling can
+      # drop rolldown's platform-native binding, and vitest will not start
+      # without it.
+      - run: rm -f package-lock.json && npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
 
@@ -31,10 +33,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20.17.0'
-          cache: npm
       # npm install rather than npm ci: the lockfile is generated on Linux and
       # npm's optional-dependency handling can drop platform-only packages.
-      - run: npm install --no-audit --no-fund
+      - run: Remove-Item package-lock.json -ErrorAction SilentlyContinue; npm install --no-audit --no-fund
+        shell: pwsh
       # Vite 8 uses rolldown; its Windows native binding is optional and can be
       # skipped on a fresh Windows install, so install it explicitly.
       - name: Ensure rolldown's Windows native binding
