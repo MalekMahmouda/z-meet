@@ -255,15 +255,26 @@ export class WebZoomManager extends EventEmitter {
     this.applyBounds();
     view.webContents.once('did-finish-load', () => this.applyTheme());
 
+    // Development aid: ZMEET_MEETING_AUTOCLICK takes one label, or a comma
+    // separated list of `Label@delayMs` pairs, and clicks each in turn.
     const autoClick = process.env.ZMEET_MEETING_AUTOCLICK;
     if (autoClick) {
-      setTimeout(() => {
-        const script = `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === ${JSON.stringify(autoClick)}); if (b) { b.click(); return true; } return false; })()`;
-        void view.webContents
-          .executeJavaScript(script)
-          .then((clicked: boolean) => console.log('[meeting-autoclick]', clicked))
-          .catch((error: unknown) => console.error('[meeting-autoclick] failed', error));
-      }, 8000);
+      const clicks = autoClick
+        .split(',')
+        .map((entry) => {
+          const [label, delay] = entry.split('@');
+          return { label: label.trim(), delay: Number(delay ?? 8000) };
+        })
+        .filter((entry) => entry.label.length > 0);
+      for (const { label, delay } of clicks) {
+        setTimeout(() => {
+          const script = `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === ${JSON.stringify(label)}); if (b) { b.click(); return true; } return false; })()`;
+          void view.webContents
+            .executeJavaScript(script)
+            .then((clicked: boolean) => console.log('[meeting-autoclick]', label, clicked))
+            .catch((error: unknown) => console.error('[meeting-autoclick] failed', error));
+        }, delay);
+      }
     }
 
     // Development aid: ZMEET_MEETING_DEBUG_DUMP=<path> writes a compact map of
@@ -278,7 +289,8 @@ export class WebZoomManager extends EventEmitter {
           const ai = [...document.querySelectorAll('*')].filter((el) => el.children.length === 0 && /zoom ai|new home for/i.test(el.textContent || '')).slice(0, 6).map((el) => ({ text: (el.textContent || '').slice(0, 60), chain: chain(el), rect: rect(el) }));
           const names = [...document.querySelectorAll('*')].filter((el) => el.children.length === 0 && (el.textContent || '').trim() === 'Malek Mahmoud').map((el) => ({ chain: chain(el), rect: rect(el) }));
           const iframes = [...document.querySelectorAll('iframe')].map((f) => ({ src: f.src, rect: rect(f) }));
-          return JSON.stringify({ size: { w: innerWidth, h: innerHeight }, roots, ai, names, iframes }, null, 1);
+          const big = [...document.querySelectorAll('#zmmtg-root *')].map((el) => { const r = el.getBoundingClientRect(); return { el, r }; }).filter((x) => x.r.width * x.r.height > innerWidth * innerHeight * 0.35).map((x) => ({ chain: chain(x.el), rect: { x: Math.round(x.r.x), y: Math.round(x.r.y), w: Math.round(x.r.width), h: Math.round(x.r.height) }, bg: getComputedStyle(x.el).backgroundColor, pos: getComputedStyle(x.el).position, pad: getComputedStyle(x.el).padding })).slice(0, 24);
+          return JSON.stringify({ size: { w: innerWidth, h: innerHeight }, roots, ai, names, iframes, big }, null, 1);
         })()`;
         void view.webContents
           .executeJavaScript(script)
@@ -288,6 +300,17 @@ export class WebZoomManager extends EventEmitter {
           })
           .catch((error: unknown) => console.error('[meeting-dom-dump] failed', error));
       }, Number(process.env.ZMEET_MEETING_DEBUG_MS ?? 16000));
+    }
+
+    // Development aid: ZMEET_AUTOLEAVE_MS leaves the meeting cleanly after a
+    // capture, so repeated verification runs do not leave stale participants.
+    const autoLeave = Number(process.env.ZMEET_AUTOLEAVE_MS ?? 0);
+    if (autoLeave > 0) {
+      setTimeout(() => {
+        void this.control({ action: 'leave' }).catch((error: unknown) =>
+          console.warn('[meeting-autoleave] failed', error),
+        );
+      }, autoLeave);
     }
 
     const capturePath = process.env.ZMEET_MEETING_CAPTURE;
