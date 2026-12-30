@@ -11,6 +11,7 @@ A custom Windows desktop client for Zoom meetings. Z-Meet wraps the **official Z
 | Application shell, navigation, themes, settings, profile, schedule, local history | Implemented and tested |
 | Zoom Meeting SDK integration (auth, join, audio, video, share, participants, chat, host mute-all, leave) | Implemented against the official wrapper API; requires Zoom's native binaries and your Meeting SDK credentials to run |
 | Zoom-native binaries | **Not included.** Zoom ships them from the App Marketplace under your account, so the app reports "SDK not installed" until you add them |
+| Meetings outside your own Zoom account | **Not without Zoom review.** Zoom's docs require app review plus a ZAK or OBF token for external meetings; internal meetings on the same account work with the app credentials alone |
 | Reactions, polls, Q&A, breakout rooms, Zoom contacts, cloud scheduling | Not supported by the Electron wrapper (or needs the Zoom REST API). Disabled in the UI, listed in About → Feature support |
 
 Z-Meet never simulates a meeting. When the SDK or the credentials are missing, the app says so and disables the controls that need them.
@@ -33,7 +34,8 @@ npm run dev               # Vite renderer + Electron with hot reload
 
 ## Enable live meetings
 
-1. **Create the app.** In the Zoom App Marketplace, create a General app, open *Embed* and enable *Meeting SDK*. Copy the SDK Key and SDK Secret into `.env` (`ZOOM_SDK_KEY`, `ZOOM_SDK_SECRET`). Zoom requires the app to be published before it can join meetings outside your own account.
+1. **Create the app.** In the Zoom App Marketplace, create a General app, open *Embed* and enable *Meeting SDK*. Copy the app's **Client ID** and **Client Secret** into `.env` as `ZOOM_SDK_KEY` and `ZOOM_SDK_SECRET`: Zoom's Meeting SDK JWT is signed with exactly those two values (older guides call them SDK Key and SDK Secret).
+   Until Zoom reviews your app, the SDK can only join meetings that belong to your own Zoom account. Joining meetings outside it needs Zoom review plus a ZAK or OBF token.
 2. **Build Zoom's Electron SDK on Windows.** Download the Meeting SDK for Electron from the same app page and follow Zoom's build steps (Node 20.17, Electron 39, protobuf 22.3, Visual Studio 2019+). The result is a native Node addon.
 3. **Point Z-Meet at it.** Put the built module in `resources/zoom-sdk/` before packaging, in the app's user data folder, or set `ZOOM_SDK_MODULE_PATH`. Z-Meet picks it up on the next *Re-check* in About.
 
