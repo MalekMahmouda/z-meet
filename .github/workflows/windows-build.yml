@@ -17,15 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20.17.0'
-      # npm install (not npm ci): rolldown's native binding is an optional
-      # dependency that a lockfile made on another machine can omit.
       - run: npm install --no-audit --no-fund
-      # npm can skip rolldown's optional native binding on a fresh install;
-      # install the exact version rolldown resolves before building.
-      - name: Ensure rolldown's native binding
-        run: |
-          v=$(node -p "require('rolldown/package.json').version")
-          npm install --no-save --no-audit --no-fund "@rolldown/binding-linux-x64-gnu@$v"
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
@@ -50,7 +42,7 @@ jobs:
         with:
           name: z-meet-dist
       # The Windows runner only packages what the Linux job built, so it never
-      # has to run Vite/rolldown.
+      # has to run the bundler.
       - run: npm install --no-audit --no-fund
       - name: Package Windows app and installer
         run: npx electron-builder --win --x64
