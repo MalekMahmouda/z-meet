@@ -65,6 +65,7 @@ const meetingRecordSchema = z.object({
   endedAt: z.string().nullable(),
   durationSeconds: z.number().int().min(0),
   participantCount: z.number().int().min(0),
+  participants: z.array(z.string().max(64)).max(300).optional(),
 });
 
 const scheduledSchema = z.object({
@@ -163,7 +164,7 @@ export function registerIpc(deps: IpcDeps): void {
   );
   ipcMain.handle(
     CHANNELS.meetingUpdate,
-    safe(({ id, patch }) => meetings.updateMeeting(id, patch)),
+    safe(({ id, patch }) => meetings.updateMeeting(id, patch as Partial<MeetingRecord>)),
   );
   ipcMain.handle(
     CHANNELS.scheduledAdd,
