@@ -2,26 +2,18 @@ import {
   ChevronDown,
   Crown,
   Expand,
-  Hand,
   LayoutGrid,
   Maximize2,
-  MessageSquare,
   Mic,
   MicOff,
   Minimize2,
-  MonitorUp,
   PhoneOff,
-  Users,
-  Video,
-  VideoOff,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { MeetingView } from '../../../shared/types';
-import { ParticipantTile } from '../components/meeting/participant-tile';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogClose, DialogContent } from '../components/ui/dialog';
-import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from '../components/ui/dropdown';
 import { Tooltip } from '../components/ui/tooltip';
 import { useApp } from '../state/AppState';
 import { cn } from '../lib/cn';
@@ -124,6 +116,9 @@ export function MeetingRoomScreen({ onExit }: { onExit: () => void }): React.Rea
               </button>
             ))}
           </div>
+          <Button variant="danger" size="sm" onClick={requestLeave} className="gap-1.5">
+            <PhoneOff className="size-3.5" /> Leave
+          </Button>
           <Tooltip label={isFullscreen ? 'Exit full screen' : 'Full screen'}>
             <Button size="icon" variant="ghost" onClick={toggle} aria-label="Toggle full screen">
               {isFullscreen ? <Minimize2 /> : <Expand />}
@@ -132,89 +127,11 @@ export function MeetingRoomScreen({ onExit }: { onExit: () => void }): React.Rea
         </div>
       </header>
 
-      <div ref={stageRef} className="flex min-h-0 flex-1">
-        <div className="relative flex min-w-0 flex-1 flex-col p-3">
-          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-[#040807]">
-            <div className="mx-auto grid w-full max-w-[1120px] flex-1 auto-rows-min content-center grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3">
-              {session.participants.length === 0 ? (
-                <div className="col-span-full flex flex-col items-center justify-center gap-2 text-center">
-                  <Users className="size-5 text-muted" />
-                  <p className="text-[12px] text-muted">Waiting for the participant list from Zoom…</p>
-                </div>
-              ) : (
-                session.participants.map((participant) => (
-                  <ParticipantTile key={participant.id} participant={participant} speaking={participant.speaking} />
-                ))
-              )}
-            </div>
-            <div className="flex items-center justify-between border-t border-line/60 px-3 py-1.5 text-[10.5px] text-muted">
-              <span>Zoom renders meeting video in this window area through the Meeting SDK.</span>
-              <span className="font-mono">{view === 'gallery' ? 'Gallery' : 'Speaker'} layout</span>
-            </div>
-          </div>
-
-          <div className="mt-3 flex items-center justify-center gap-2 rounded-[var(--radius-panel)] border border-line bg-surface px-3 py-2">
-            <ControlButton
-              active={!session.audioMuted}
-              label={session.audioMuted ? 'Unmute' : 'Mute'}
-              icon={session.audioMuted ? <MicOff /> : <Mic />}
-              onClick={() => void run({ action: 'toggle-audio' }, 'Microphone change failed')}
-            />
-            <ControlButton
-              active={session.videoOn}
-              label={session.videoOn ? 'Stop video' : 'Start video'}
-              icon={session.videoOn ? <Video /> : <VideoOff />}
-              onClick={() => void run({ action: 'toggle-video' }, 'Camera change failed')}
-            />
-            <ControlButton
-              active={session.sharing}
-              label={session.sharing ? 'Stop share' : 'Share'}
-              icon={<MonitorUp />}
-              onClick={() => void run({ action: 'toggle-share' }, 'Screen share failed')}
-            />
-            <div className="mx-1 h-6 w-px bg-line" />
-            <ControlButton
-              active={panel === 'participants'}
-              label="Participants"
-              icon={<Users />}
-              badge={session.participants.length || undefined}
-              onClick={() => setPanel((current) => (current === 'participants' ? null : 'participants'))}
-            />
-            <ControlButton
-              active={panel === 'chat'}
-              label="Chat"
-              icon={<MessageSquare />}
-              onClick={() => setPanel((current) => (current === 'chat' ? null : 'chat'))}
-            />
-            <Dropdown>
-              <DropdownTrigger asChild>
-                <Button variant="ghost" size="md" className="gap-1.5 text-[12px]">
-                  <Crown className="size-3.5" /> Host tools <ChevronDown className="size-3" />
-                </Button>
-              </DropdownTrigger>
-              <DropdownContent>
-                <DropdownLabel>Participants</DropdownLabel>
-                <DropdownItem icon={<MicOff />} onSelect={() => void run({ action: 'mute-all' }, 'Mute all failed')}>
-                  Mute all
-                </DropdownItem>
-                <DropdownSeparator />
-                <DropdownLabel>Meeting</DropdownLabel>
-                <DropdownItem icon={<Hand />} disabled>
-                  Raise hand (not in SDK)
-                </DropdownItem>
-                <DropdownItem icon={<MonitorUp />} disabled>
-                  Local recording (needs consent flow)
-                </DropdownItem>
-              </DropdownContent>
-            </Dropdown>
-
-            <div className="mx-1 h-6 w-px bg-line" />
-            <Button variant="danger" onClick={requestLeave} className="gap-2">
-              <PhoneOff className="size-4" /> Leave
-            </Button>
-          </div>
-        </div>
-
+      {/* Zoom's Meeting SDK view is placed over this stage by the main
+          process; the placeholder underneath only shows while it connects. */}
+      <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center bg-[#040807]">
+        <p className="text-[12px] text-muted">Connecting to Zoom…</p>
+      </div>
         {panel ? (
           <aside className="flex w-[300px] shrink-0 flex-col border-l border-line bg-surface/60">
             <div className="flex h-11 items-center justify-between border-b border-line px-3">
@@ -279,7 +196,6 @@ export function MeetingRoomScreen({ onExit }: { onExit: () => void }): React.Rea
             )}
           </aside>
         ) : null}
-      </div>
 
       <Dialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <DialogContent
@@ -302,43 +218,5 @@ export function MeetingRoomScreen({ onExit }: { onExit: () => void }): React.Rea
         {self ? `${self.displayName} is in the meeting` : ''}
       </span>
     </div>
-  );
-}
-
-function ControlButton({
-  icon,
-  label,
-  active,
-  onClick,
-  badge,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  active: boolean;
-  onClick: () => void;
-  badge?: number;
-}): React.ReactElement {
-  return (
-    <Tooltip label={label}>
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={label}
-        aria-pressed={active}
-        className={cn(
-          'relative flex size-10 items-center justify-center rounded-[var(--radius-control)] border transition-colors [&_svg]:size-4',
-          active
-            ? 'border-accent/40 bg-accent-soft text-accent'
-            : 'border-line bg-surface-2 text-fg-soft hover:border-line-strong hover:text-fg',
-        )}
-      >
-        {icon}
-        {badge ? (
-          <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-accent text-[9px] font-semibold text-accent-fg">
-            {badge > 9 ? '9+' : badge}
-          </span>
-        ) : null}
-      </button>
-    </Tooltip>
   );
 }
