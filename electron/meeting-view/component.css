@@ -122,3 +122,32 @@ body {
     opacity: 0.35;
   }
 }
+
+/* Zoom's component view renders the meeting as a draggable MUI panel; Z-Meet
+   pins it to the stage instead of a floating window. */
+.zmeet-zoom-root .react-draggable,
+.zmeet-zoom-root .react-resizable {
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+  position: static !important;
+}
+.zmeet-zoom-root .zoom-MuiPaper-root {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 14px !important;
+  background: var(--zm-surface) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--zm-line) !important;
+}
+.zmeet-zoom-root .zoom-MuiToolbar-root {
+  background: transparent !important;
+  border-bottom: 1px solid var(--zm-line) !important;
+  min-height: 36px !important;
+}
+.zmeet-zoom-root .zoom-MuiButton-root {
+  border-radius: 9px !important;
+}
+.zmeet-zoom-root .zoom-MuiButton-root:hover {
+  background: var(--zm-accent-dim) !important;
+}
