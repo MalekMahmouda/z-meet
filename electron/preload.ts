@@ -37,6 +37,7 @@ const api: ZMeetBridge = {
   cancelScheduledMeeting: (id: string) => invoke<boolean>(CHANNELS.scheduledRemove, { id }),
   clearHistory: () => invoke<void>(CHANNELS.historyClear),
   sdk: {
+    setupCredentials: () => invoke<{ folder: string; created: boolean }>(CHANNELS.credentialsSetup),
     inspect: () => invoke<SdkState>(CHANNELS.sdkInspect),
     initialize: () => invoke<SdkState>(CHANNELS.sdkInitialize),
     join: (request: JoinRequest) => invoke<SdkState>(CHANNELS.sdkJoin, request),
