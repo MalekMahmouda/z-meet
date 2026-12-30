@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Z-Meet meeting</title>
+    <link rel="stylesheet" href="./meeting.css" />
+  </head>
+  <body>
+    <div id="zmeet-boot" class="zmeet-boot">
+      <div class="zmeet-boot__card">
+        <span class="zmeet-boot__dot"></span>
+        <p id="zmeet-boot-text">Opening the meeting…</p>
+        <p id="zmeet-boot-detail" class="zmeet-boot__detail"></p>
+      </div>
+    </div>
+    <div id="zmeet-root"></div>
+    <script src="/sdk/zoom-meeting-6.10.5.min.js"></script>
+    <script src="./meeting.js"></script>
+  </body>
+</html>
