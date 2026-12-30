@@ -24,6 +24,7 @@ export interface ZMeetBridge {
   cancelScheduledMeeting(id: string): Promise<BridgeResult<boolean>>;
   clearHistory(): Promise<BridgeResult<void>>;
   sdk: {
+    setupCredentials(): Promise<BridgeResult<{ folder: string; created: boolean }>>;
     inspect(): Promise<BridgeResult<SdkState>>;
     initialize(): Promise<BridgeResult<SdkState>>;
     join(request: JoinRequest): Promise<BridgeResult<SdkState>>;
