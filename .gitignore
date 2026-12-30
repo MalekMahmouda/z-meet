@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-electron/
+dist-server/
+release/
+*.log
+.env
+.env.local
+.DS_Store
+coverage/
+dist-package/
+docs/*.tmp

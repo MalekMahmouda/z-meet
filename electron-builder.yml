@@ -1,0 +1,38 @@
+appId: app.zmeet.desktop
+productName: Z-Meet
+copyright: Copyright (c) 2026 Malek Mahmoud
+directories:
+  output: release
+  buildResources: resources
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+  - '!**/*.map'
+  - '!node_modules/**/*'
+extraResources:
+  - from: resources/zoom-sdk
+    to: zoom-sdk
+    filter:
+      - '**/*'
+asar: true
+npmRebuild: false
+compression: normal
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  # The Windows installer is produced on Linux in CI; embedding the icon and
+  # version metadata needs Wine, so it is disabled here. Build on Windows (or
+  # with Wine installed) to get the branded executable metadata.
+  signAndEditExecutable: false
+  artifactName: Z-Meet-${version}-Setup.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Z-Meet
+  deleteAppDataOnUninstall: false
