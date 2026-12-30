@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { app, WebContentsView, type BrowserWindow } from 'electron';
 import type {
@@ -287,58 +288,16 @@ export class WebZoomManager extends EventEmitter {
   }
 
   private applyTheme(): void {
-    // Zoom owns the meeting DOM, so the theme is applied as CSS overrides on
-    // top of its own styles. Nothing is hidden: attribution, watermarks and
-    // legal notices keep their place, only colours, radii and borders change.
-    const css = `
-      :root {
-        --zmeet-accent: #39f27e;
-        --zmeet-accent-soft: rgba(57, 242, 126, 0.16);
-        --zmeet-surface: #0b0f0e;
-        --zmeet-surface-2: #111816;
-        --zmeet-line: rgba(57, 242, 126, 0.18);
-        --zmeet-text: #e8efea;
-      }
-      body, .meeting-app, .zoom-ui, #zoom-ui-root, .web-container {
-        background: var(--zmeet-surface) !important;
-        color: var(--zmeet-text) !important;
-        font-family: Inter, system-ui, sans-serif !important;
-      }
-      .footer, .meeting-app-footer, .footer-container, .controls-container {
-        background: var(--zmeet-surface-2) !important;
-        border-top: 1px solid var(--zmeet-line) !important;
-      }
-      .footer button, .controls-container button, .meeting-app button {
-        border-radius: 10px !important;
-      }
-      .footer button:hover, .controls-container button:hover {
-        background: var(--zmeet-accent-soft) !important;
-      }
-      .footer .active, .controls-container .active, .meeting-app .active {
-        color: var(--zmeet-accent) !important;
-      }
-      .meeting-info-container, .meeting-title, .header-container {
-        background: var(--zmeet-surface-2) !important;
-        border-bottom: 1px solid var(--zmeet-line) !important;
-      }
-      .video-tile, .video-container, .gallery-video-container {
-        border-radius: 12px !important;
-        border: 1px solid var(--zmeet-line) !important;
-        background: #0e1513 !important;
-      }
-      .speaker-bar, .name-tag, .display-name {
-        background: rgba(11, 15, 14, 0.7) !important;
-        color: var(--zmeet-text) !important;
-        border-radius: 8px !important;
-      }
-      .zm-btn--primary, .join-btn, .btn-primary, button.blue {
-        background: var(--zmeet-accent) !important;
-        border-color: var(--zmeet-accent) !important;
-        color: #04140a !important;
-      }
-      a { color: var(--zmeet-accent) !important; }
-    `;
-    void this.view?.webContents.insertCSS(css);
+    // Zoom owns the meeting markup, so the skin is a stylesheet of overrides.
+    // It only recolours and reshapes: nothing is hidden or moved, and Zoom's
+    // attribution, watermarks and legal notices stay exactly where they are.
+    const themePath = resolve(__dirname, 'meeting-view', 'theme.css');
+    try {
+      const css = readFileSync(themePath, 'utf8');
+      void this.view?.webContents.insertCSS(css);
+    } catch (error) {
+      console.warn('[meeting-theme] could not load theme.css', error);
+    }
   }
 
   private closeView(): void {
